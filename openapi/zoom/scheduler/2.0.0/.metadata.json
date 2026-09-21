@@ -1,0 +1,13 @@
+{
+    "name": "Zoom Scheduler API",
+    "baseUrl": "https://api.zoom.us/v2",
+    "documentationUrl": "https://developers.zoom.us/docs/api/scheduler",
+    "description": "The Zoom Scheduler API manages booking pages and appointments for Zoom Scheduler. It covers event types, availability, scheduled meetings and booking-page configuration for scheduling customer or team appointments.",
+    "tags": [
+        "zoom",
+        "scheduling",
+        "appointments",
+        "collaboration",
+        "official"
+    ]
+}

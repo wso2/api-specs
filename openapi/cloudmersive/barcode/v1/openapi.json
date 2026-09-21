@@ -5,7 +5,7 @@
     "title": "barcodeapi",
     "description": "Barcode APIs let you generate barcode images, and recognize values from images of barcodes."
   },
-  "host": "testapi.cloudmersive.com",
+  "host": "api.cloudmersive.com",
   "schemes": [
     "https"
   ],
@@ -44,7 +44,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Product data for the matched barcode",
             "schema": {
               "$ref": "#/definitions/BarcodeLookupResponse"
             }
@@ -85,7 +85,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Recognized value and type of the barcode in the image",
             "schema": {
               "$ref": "#/definitions/BarcodeScanResult"
             }
@@ -126,7 +126,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Recognized barcodes found in the image",
             "schema": {
               "$ref": "#/definitions/BarcodeAdvancedScanResult"
             }
@@ -181,7 +181,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Recognized QR barcodes found in the image",
             "schema": {
               "$ref": "#/definitions/BarcodeScanQRAdvancedResult"
             }
@@ -236,7 +236,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Identifier of the created barcode batch job",
             "schema": {
               "$ref": "#/definitions/BarcodeBatchJobResult"
             }
@@ -257,7 +257,6 @@
         "summary": "Get the status and result of a Barcode Batch Job",
         "description": "Returns the result of the Async Job - possible states can be STARTED or COMPLETED.  This API is only available for Cloudmersive Managed Instance and Private Cloud deployments.",
         "operationId": "BatchJob_GetAsyncJobStatus",
-        "consumes": [],
         "produces": [
           "application/json",
           "text/json",
@@ -275,7 +274,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Status and, once completed, result of the barcode batch job",
             "schema": {
               "$ref": "#/definitions/BarcodeBatchJobStatusResult"
             }
@@ -326,14 +325,14 @@
           {
             "name": "height",
             "in": "header",
-            "description": "Optional: width of the barcode in pixels.  Minimum value of 10.",
+            "description": "Optional: height of the barcode in pixels.  Minimum value of 10.",
             "required": false,
             "type": "integer"
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "PNG image of the generated QR code",
             "schema": {
               "format": "byte",
               "title": "OutputContent",
@@ -387,7 +386,7 @@
           {
             "name": "height",
             "in": "header",
-            "description": "Optional: width of the barcode in pixels.  Minimum value of 10.",
+            "description": "Optional: height of the barcode in pixels.  Minimum value of 10.",
             "required": false,
             "type": "integer"
           },
@@ -401,7 +400,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "PNG image of the generated UPC-A barcode",
             "schema": {
               "format": "byte",
               "title": "OutputContent",
@@ -455,7 +454,7 @@
           {
             "name": "height",
             "in": "header",
-            "description": "Optional: width of the barcode in pixels.  Minimum value of 10.",
+            "description": "Optional: height of the barcode in pixels.  Minimum value of 10.",
             "required": false,
             "type": "integer"
           },
@@ -469,7 +468,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "PNG image of the generated UPC-E barcode",
             "schema": {
               "format": "byte",
               "title": "OutputContent",
@@ -523,7 +522,7 @@
           {
             "name": "height",
             "in": "header",
-            "description": "Optional: width of the barcode in pixels.  Minimum value of 10.",
+            "description": "Optional: height of the barcode in pixels.  Minimum value of 10.",
             "required": false,
             "type": "integer"
           },
@@ -537,7 +536,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "PNG image of the generated EAN-13 barcode",
             "schema": {
               "format": "byte",
               "title": "OutputContent",
@@ -591,7 +590,7 @@
           {
             "name": "height",
             "in": "header",
-            "description": "Optional: width of the barcode in pixels.  Minimum value of 10.",
+            "description": "Optional: height of the barcode in pixels.  Minimum value of 10.",
             "required": false,
             "type": "integer"
           },
@@ -605,7 +604,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "PNG image of the generated EAN-8 barcode",
             "schema": {
               "format": "byte",
               "title": "OutputContent",
@@ -626,8 +625,8 @@
         "tags": [
           "GenerateBarcode"
         ],
-        "summary": "Generate a EAN-13 code barcode as PNG file",
-        "description": "Validates and generate a EAN-13 barcode as a PNG file, a type of 1D barcode",
+        "summary": "Generate a Code 128 barcode as PNG file",
+        "description": "Validates and generate a Code 128 barcode as a PNG file, a type of 1D barcode",
         "operationId": "GenerateBarcode_Code128",
         "consumes": [
           "application/json",
@@ -659,7 +658,7 @@
           {
             "name": "height",
             "in": "header",
-            "description": "Optional: width of the barcode in pixels.  Minimum value of 10.",
+            "description": "Optional: height of the barcode in pixels.  Minimum value of 10.",
             "required": false,
             "type": "integer"
           },
@@ -673,7 +672,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "PNG image of the generated Code 128 barcode",
             "schema": {
               "format": "byte",
               "title": "OutputContent",
@@ -857,6 +856,11 @@
       }
     }
   },
+  "security": [
+    {
+      "Apikey": []
+    }
+  ],
   "securityDefinitions": {
     "Apikey": {
       "type": "apiKey",

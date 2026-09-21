@@ -10,9 +10,18 @@
     "title": "Text Analytics Client",
     "description": "The Text Analytics API is a suite of natural language processing (NLP) services built with best-in-class Microsoft machine learning algorithms.  The API can be used to analyze unstructured text for tasks such as sentiment analysis, key phrase extraction and language detection. Functionality for analysis of text specific to the healthcare domain and personal information are also available in the API. Further documentation can be found in <a href=\"https://docs.microsoft.com/en-us/azure/cognitive-services/text-analytics/overview\">https://docs.microsoft.com/en-us/azure/cognitive-services/text-analytics/overview</a>"
   },
+  "host": "westus.api.cognitive.microsoft.com",
+  "basePath": "/text/analytics/v3.1",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
   "securityDefinitions": {
     "apim_key": {
       "type": "apiKey",
+      "description": "Azure Cognitive Services subscription key supplied in the Ocp-Apim-Subscription-Key header",
       "name": "Ocp-Apim-Subscription-Key",
       "in": "header"
     }
@@ -42,8 +51,7 @@
           "text/json"
         ],
         "produces": [
-          "application/json",
-          "text/json"
+          "*/*"
         ],
         "description": "Submit a collection of text documents for analysis. Specify one or more unique tasks to be executed.",
         "operationId": "Analyze",
@@ -61,6 +69,9 @@
         "responses": {
           "202": {
             "description": "A successful call results with an Operation-Location header used to check the status of the analysis job.",
+            "schema": {
+              "type": "file"
+            },
             "headers": {
               "Operation-Location": {
                 "type": "string"
@@ -72,11 +83,6 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
-          }
-        },
-        "x-ms-examples": {
-          "Successful Submit analysis job request": {
-            "$ref": ".//examples//SuccessfulAnalyzeRequest.json"
           }
         },
         "deprecated": false,
@@ -131,11 +137,6 @@
             }
           }
         },
-        "x-ms-examples": {
-          "Successful Get Analysis job status request": {
-            "$ref": ".//examples//SuccessfulAnalyzeStatusRequest.json"
-          }
-        },
         "deprecated": false
       }
     },
@@ -187,11 +188,6 @@
             }
           }
         },
-        "x-ms-examples": {
-          "Successful Health request": {
-            "$ref": ".//examples//SuccessfulHealthStatusRequest.json"
-          }
-        },
         "deprecated": false
       },
       "delete": {
@@ -223,11 +219,6 @@
             }
           }
         },
-        "x-ms-examples": {
-          "Successful Health request": {
-            "$ref": ".//examples//SuccessfulHealthDeleteRequest.json"
-          }
-        },
         "deprecated": false,
         "x-ms-long-running-operation": true
       }
@@ -242,8 +233,7 @@
           "text/json"
         ],
         "produces": [
-          "application/json",
-          "text/json"
+          "*/*"
         ],
         "parameters": [
           {
@@ -262,6 +252,9 @@
         "responses": {
           "202": {
             "description": "Accepted - call results in a link where the status of the submitted job can be checked via the GET operation.",
+            "schema": {
+              "type": "file"
+            },
             "headers": {
               "Operation-Location": {
                 "type": "string"
@@ -273,11 +266,6 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
-          }
-        },
-        "x-ms-examples": {
-          "Successful Health request": {
-            "$ref": ".//examples//SuccessfulHealthRequest.json"
           }
         },
         "deprecated": false,
@@ -326,11 +314,6 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
-          }
-        },
-        "x-ms-examples": {
-          "Successful Entities request": {
-            "$ref": ".//examples//SuccessfulEntitiesRequest.json"
           }
         },
         "deprecated": false
@@ -389,11 +372,6 @@
             }
           }
         },
-        "x-ms-examples": {
-          "Successful Entity PII request": {
-            "$ref": ".//examples//SuccessfulEntityPIIRequest.json"
-          }
-        },
         "deprecated": false
       }
     },
@@ -441,11 +419,6 @@
             }
           }
         },
-        "x-ms-examples": {
-          "Successful Entity Linking request": {
-            "$ref": ".//examples//SuccessfulEntityLinkingRequest.json"
-          }
-        },
         "deprecated": false
       }
     },
@@ -490,11 +463,6 @@
             }
           }
         },
-        "x-ms-examples": {
-          "Successful Key Phrase request": {
-            "$ref": ".//examples//SuccessfulKeyPhrasesRequest.json"
-          }
-        },
         "deprecated": false
       }
     },
@@ -537,11 +505,6 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
-          }
-        },
-        "x-ms-examples": {
-          "Successful Detect Language request": {
-            "$ref": ".//examples//SuccessfulLanguagesRequest.json"
           }
         },
         "deprecated": false
@@ -595,11 +558,6 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
-          }
-        },
-        "x-ms-examples": {
-          "Successful Sentiment request": {
-            "$ref": ".//examples//SuccessfulSentimentRequest.json"
           }
         },
         "deprecated": false
@@ -729,18 +687,11 @@
       "properties": {
         "code": {
           "type": "string",
-          "enum": [
-            "InvalidRequest",
-            "InvalidArgument",
-            "InternalServerError",
-            "ServiceUnavailable",
-            "NotFound"
-          ],
           "x-ms-enum": {
             "name": "ErrorCodeValue",
             "modelAsString": true
           },
-          "description": "Error code."
+          "description": "Error code. Known values: InvalidRequest, InvalidArgument, InternalServerError, ServiceUnavailable, NotFound."
         },
         "message": {
           "type": "string",
@@ -772,15 +723,11 @@
       "properties": {
         "code": {
           "type": "string",
-          "enum": [
-            "LongWordsInDocument",
-            "DocumentTruncated"
-          ],
           "x-ms-enum": {
             "name": "WarningCodeValue",
             "modelAsString": true
           },
-          "description": "Error code."
+          "description": "Warning code. Known values: LongWordsInDocument, DocumentTruncated."
         },
         "message": {
           "type": "string",
@@ -888,22 +835,11 @@
       "properties": {
         "code": {
           "type": "string",
-          "enum": [
-            "InvalidParameterValue",
-            "InvalidRequestBodyFormat",
-            "EmptyRequest",
-            "MissingInputRecords",
-            "InvalidDocument",
-            "ModelVersionIncorrect",
-            "InvalidDocumentBatch",
-            "UnsupportedLanguageCode",
-            "InvalidCountryHint"
-          ],
           "x-ms-enum": {
             "name": "InnerErrorCodeValue",
             "modelAsString": true
           },
-          "description": "Error code."
+          "description": "Error code. Known values: InvalidParameterValue, InvalidRequestBodyFormat, EmptyRequest, MissingInputRecords, InvalidDocument, ModelVersionIncorrect, InvalidDocumentBatch, UnsupportedLanguageCode, InvalidCountryHint."
         },
         "message": {
           "type": "string",
@@ -1750,31 +1686,8 @@
       ],
       "properties": {
         "relationType": {
-          "description": "Type of relation. Examples include: `DosageOfMedication` or 'FrequencyOfMedication', etc.",
+          "description": "Type of relation. Known values: Abbreviation, DirectionOfBodyStructure, DirectionOfCondition, DirectionOfExamination, DirectionOfTreatment, DosageOfMedication, FormOfMedication, FrequencyOfMedication, FrequencyOfTreatment, QualifierOfCondition, RelationOfExamination, RouteOfMedication, TimeOfCondition, TimeOfEvent, TimeOfExamination, TimeOfMedication, TimeOfTreatment, UnitOfCondition, UnitOfExamination, ValueOfCondition, ValueOfExamination.",
           "type": "string",
-          "enum": [
-            "Abbreviation",
-            "DirectionOfBodyStructure",
-            "DirectionOfCondition",
-            "DirectionOfExamination",
-            "DirectionOfTreatment",
-            "DosageOfMedication",
-            "FormOfMedication",
-            "FrequencyOfMedication",
-            "FrequencyOfTreatment",
-            "QualifierOfCondition",
-            "RelationOfExamination",
-            "RouteOfMedication",
-            "TimeOfCondition",
-            "TimeOfEvent",
-            "TimeOfExamination",
-            "TimeOfMedication",
-            "TimeOfTreatment",
-            "UnitOfCondition",
-            "UnitOfExamination",
-            "ValueOfCondition",
-            "ValueOfExamination"
-          ],
           "x-ms-enum": {
             "name": "relationType",
             "modelAsString": true
@@ -1887,35 +1800,7 @@
             "modelAsString": true
           },
           "type": "string",
-          "description": "Healthcare Entity Category.",
-          "enum": [
-            "BodyStructure",
-            "Age",
-            "Gender",
-            "ExaminationName",
-            "Date",
-            "Direction",
-            "Frequency",
-            "MeasurementValue",
-            "MeasurementUnit",
-            "RelationalOperator",
-            "Time",
-            "GeneOrProtein",
-            "Variant",
-            "AdministrativeEvent",
-            "CareEnvironment",
-            "HealthcareProfession",
-            "Diagnosis",
-            "SymptomOrSign",
-            "ConditionQualifier",
-            "MedicationClass",
-            "MedicationName",
-            "Dosage",
-            "MedicationForm",
-            "MedicationRoute",
-            "FamilyRelation",
-            "TreatmentName"
-          ]
+          "description": "Healthcare Entity Category. Known values: BodyStructure, Age, Gender, ExaminationName, Date, Direction, Frequency, MeasurementValue, MeasurementUnit, RelationalOperator, Time, GeneOrProtein, Variant, AdministrativeEvent, CareEnvironment, HealthcareProfession, Diagnosis, SymptomOrSign, ConditionQualifier, MedicationClass, MedicationName, Dosage, MedicationForm, MedicationRoute, FamilyRelation, TreatmentName."
         },
         "subcategory": {
           "type": "string",

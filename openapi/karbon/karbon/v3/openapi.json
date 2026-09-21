@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.0",
+  "openapi": "3.0.1",
   "servers": [
     {
       "url": "https://api.karbonhq.com",
@@ -7,7 +7,7 @@
     }
   ],
   "info": {
-    "description": "> 📖 **Agent/developer quick-reference:** See [KARBON_API.md](./KARBON_API.md) in this repository.\n\nThis document covers Karbon API endpoints and data formats. You can find additional developer resources at [Karbon Developer Center](https://developers.karbonhq.com).\n\n**Please note the following:**\n\n- Karbon's APIs use the OData standard to help with resource searching. Use [OData's reference guide](https://www.odata.org/documentation/odata-version-2-0/uri-conventions/) to learn more about OData URI conventions.\n- OData's `$expand` option is only available where explicitly mentioned.\n- If an endpoint allows you to use multiple properties with the `$expand` option, you can assign a comma-separated list of the properties to the `$expand` option.\n- Wherever `$orderby` option is explicitly mentioned, you can also use allowed property name followed by space then `desc` keyword to receive the response in descending order.\n\n> ⚠️ The examples shown below are for **illustrative purposes only**. Attempting to call an API using the examples for request payload might result in unusual behaviour because the Karbon generated values for various entities' keys may differ from the values in your tenant.\n\n## Credentials for accessing Karbon APIs\n\nYou will need two credentials - an Authorization token and an AccessKey - to access Karbon APIs. If you don't already have these credentials, follow the steps below to receive them and access Karbon APIs:\n\n1. Karbon Customers can enable API access and obtain the Authorization (`Bearer`) token and Access Key under **Settings -> Connected Apps -> API Applications -> `{Your API Application}`** in Karbon.\n1. Assign the Authorization token to `Authorization` header and Karbon Tenant AccessKey to `AccessKey` header to send requests to Karbon APIs.\n",
+    "description": "The Karbon API provides access to a Karbon practice-management account, including contacts, organizations, client groups, work items, timesheets, invoices and payments.",
     "version": "v3",
     "title": "Karbon API",
     "termsOfService": "https://karbonhq.com/terms-of-use/",
@@ -663,21 +663,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "@odata.context": {
-                          "type": "string",
-                          "example": "https://api.karbonhq.com/v3/$metadata#Invoices/$entity",
-                          "description": "The information about Karbon controllers generating this response."
-                        }
-                      }
-                    },
-                    {
-                      "$ref": "#/components/schemas/BillingInvoiceWithPayment"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/InvoiceResponse"
                 },
                 "example": {
                   "@odata.context": "https://api.karbonhq.com/v3/$metadata#Invoices/$entity",
@@ -1211,21 +1197,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "@odata.context": {
-                          "type": "string",
-                          "example": "https://api.karbonhq.com/v3/$metadata#Payments/$entity",
-                          "description": "The information about Karbon controllers generating this response."
-                        }
-                      }
-                    },
-                    {
-                      "$ref": "#/components/schemas/BillingPayment"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/PaymentResponse"
                 }
               }
             }
@@ -1282,37 +1254,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "@odata.context": {
-                          "type": "string",
-                          "example": "https://api.karbonhq.com/v3/$metadata#BusinessCards/$entity",
-                          "description": "The information about Karbon controllers generating this response."
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "EntityType": {
-                          "type": "string",
-                          "example": "Organization",
-                          "enum": ["Contact", "Organization", "ClientGroup"],
-                          "description": "The type of entity that this business card is connected to."
-                        },
-                        "EntityKey": {
-                          "type": "string",
-                          "example": "2jHPZngklwxQ",
-                          "description": "The unique key for the entity specified this business card is connected to"
-                        }
-                      }
-                    },
-                    {
-                      "$ref": "#/components/schemas/BusinessCard"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/BusinessCardResponse"
                 },
                 "example": {
                   "@odata.context": "https://api.karbonhq.com/v3/$metadata#BusinessCards/$entity",
@@ -1513,27 +1455,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "EntityType": {
-                        "type": "string",
-                        "example": "Organization",
-                        "enum": ["Contact", "Organization", "ClientGroup"],
-                        "description": "The type of entity that this business card is connected to."
-                      },
-                      "EntityKey": {
-                        "type": "string",
-                        "example": "2jHPZngklwxQ",
-                        "description": "The unique key for the entity specified this business card is connected to"
-                      }
-                    }
-                  },
-                  {
-                    "$ref": "#/components/schemas/BusinessCardRequest"
-                  }
-                ]
+                "$ref": "#/components/schemas/UpdateBusinessCardRequest"
               }
             }
           }
@@ -1671,36 +1593,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ResponseCreateClientGroup"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "AccountingDetails": {
-                          "type": ["string", "null"],
-                          "description": "The accounting details associated with the Client Group. This property will be `null`."
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "BusinessCard": {
-                          "$ref": "#/components/schemas/BusinessCard"
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "ClientTeam": {
-                          "$ref": "#/components/schemas/ClientTeam"
-                        }
-                      }
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ClientGroupDetails"
                 },
                 "example": {
                   "@odata.context": "https://api.karbonhq.com/v3/$metadata#ClientGroups/$entity",
@@ -1809,36 +1702,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateClientGroup"
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "AccountingDetails": {
-                        "type": ["string", "null"],
-                        "description": "The accounting details associated with the Client Group. This property will be `null`."
-                      }
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "BusinessCard": {
-                        "$ref": "#/components/schemas/BusinessCard"
-                      }
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "ClientTeam": {
-                        "$ref": "#/components/schemas/ClientTeam"
-                      }
-                    }
-                  }
-                ]
+                "$ref": "#/components/schemas/CreateClientGroupRequest"
               },
               "example": {
                 "FullName": "Abigail Silvers",
@@ -1908,36 +1772,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ResponseCreateClientGroup"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "AccountingDetails": {
-                          "type": ["string", "null"],
-                          "description": "The accounting details associated with the Client Group. This property will be `null`."
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "BusinessCard": {
-                          "$ref": "#/components/schemas/BusinessCard"
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "ClientTeam": {
-                          "$ref": "#/components/schemas/ClientTeam"
-                        }
-                      }
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ClientGroupDetails"
                 },
                 "example": {
                   "@odata.context": "https://api.karbonhq.com/v3/$metadata#ClientGroups/$entity",
@@ -2124,36 +1959,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ResponseCreateClientGroup"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "AccountingDetails": {
-                          "type": ["string", "null"],
-                          "description": "The accounting details associated with the Client Group. This property will be `null`."
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "BusinessCard": {
-                          "$ref": "#/components/schemas/BusinessCard"
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "ClientTeam": {
-                          "$ref": "#/components/schemas/ClientTeam"
-                        }
-                      }
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ClientGroupDetails"
                 },
                 "example": {
                   "@odata.context": "https://api.karbonhq.com/v3/$metadata#ClientGroups/$entity",
@@ -2436,19 +2242,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateClientGroup"
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "BusinessCard": {
-                        "$ref": "#/components/schemas/BusinessCardRequest"
-                      }
-                    }
-                  }
-                ]
+                "$ref": "#/components/schemas/UpdateClientGroupRequest"
               },
               "example": {
                 "FullName": "Abigail Silvers",
@@ -2774,8 +2568,7 @@
             "name": "$orderby",
             "schema": {
               "type": "string",
-              "enum": ["FullName", "FullName desc", "LastModifiedDateTime", "LastModifiedDateTime desc"],
-              "default": "ClientGroupKey"
+              "enum": ["FullName", "FullName desc", "LastModifiedDateTime", "LastModifiedDateTime desc"]
             },
             "example": "FullName",
             "description": "When this parameter is combined with the URI, this endpoint will return a list of Contacts, sorted by the available properties.\n"
@@ -3791,7 +3584,7 @@
                       }
                     },
                     "AccountingDetail": {
-                      "type": ["string", "null"],
+                      "type": "string", "nullable": true,
                       "description": "The accounting details associated with the Contact. This property will be `null`."
                     }
                   }
@@ -5314,7 +5107,7 @@
       "get": {
         "tags": ["Files"],
         "summary": "Get a list of Files for a given entity",
-        "description": "Use the `GET` method on this endpoint to list files associated with a specific Entity Type and Entity Key",
+        "description": "Use the `GET` method on this endpoint to list files associated with a specific Entity Type and Entity Key.\n\nThe list supports `$filter` on `IsArchived`, `IsShared`, `Source` and `MimeType` (`eq` only, combined with `and`). Files are returned newest first when `$orderby` is omitted. `TotalCount` in the response is the number of files matching the filter before paging.\n\nFiltering or sorting on any other property, or using other operators such as `or` or `contains`, returns a `400`.",
         "operationId": "listFiles",
         "parameters": [
           {
@@ -5337,6 +5130,68 @@
               "type": "string"
             },
             "example": "3bXVhdMHgc9P"
+          },
+          {
+            "in": "query",
+            "name": "$filter",
+            "schema": {
+              "type": "string"
+            },
+            "examples": {
+              "isArchived": {
+                "value": "IsArchived eq false",
+                "summary": "Only files that have not been archived"
+              },
+              "isShared": {
+                "value": "IsShared eq true",
+                "summary": "Only files the client can see"
+              },
+              "source": {
+                "value": "Source eq 'WorkItem'",
+                "summary": "Only files uploaded against a Work Item"
+              },
+              "mimeType": {
+                "value": "MimeType eq 'application/pdf'",
+                "summary": "Only PDF files"
+              },
+              "combined": {
+                "value": "IsArchived eq false and IsShared eq true and MimeType eq 'application/pdf'",
+                "summary": "Conditions combined with `and`"
+              }
+            },
+            "description": "When this parameter is combined with the URI, this endpoint will return a subset of the files that satisfy the `$filter` expression. Supports `IsArchived`, `IsShared`, `Source` and `MimeType` with the `eq` operator, combined with `and`."
+          },
+          {
+            "in": "query",
+            "name": "$orderby",
+            "schema": {
+              "type": "string",
+              "enum": ["DateCreated", "DateCreated desc"],
+              "default": "DateCreated desc"
+            },
+            "example": "DateCreated",
+            "description": "Sort the files by upload date. Newest first when omitted."
+          },
+          {
+            "in": "query",
+            "name": "$skip",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "example": 50,
+            "description": "Skip the first n files after filtering and sorting."
+          },
+          {
+            "in": "query",
+            "name": "$top",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "example": 50,
+            "description": "Limit the number of files returned, up to 100."
           }
         ],
         "responses": {
@@ -5750,8 +5605,7 @@
             "name": "$orderby",
             "schema": {
               "type": "string",
-              "enum": ["FullName", "FullName desc", "LastModifiedDateTime", "LastModifiedDateTime desc"],
-              "default": "OrganizationKey"
+              "enum": ["FullName", "FullName desc", "LastModifiedDateTime", "LastModifiedDateTime desc"]
             },
             "example": "FullName",
             "description": "When this parameter is combined with the URI, this endpoint will return a list of Organizations, sorted by the available properties.\n"
@@ -6384,27 +6238,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/WithBusinessCardsCreateOrganizationResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "Contacts": {
-                          "$ref": "#/components/schemas/ContactsCardList"
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "ClientTeam": {
-                          "$ref": "#/components/schemas/ClientTeam"
-                        }
-                      }
-                    }
-                  ]
+                  "$ref": "#/components/schemas/OrganizationDetails"
                 },
                 "example": {
                   "@odata.context": "https://api.karbonhq.com/v3/$metadata#Organizations/KarbonService.OrganizationDTO/$entity",
@@ -6954,7 +6788,7 @@
                       }
                     },
                     "AccountingDetail": {
-                      "type": ["string", "null"],
+                      "type": "string", "nullable": true,
                       "description": "The accounting details associated with the Organization. This property will be `null`."
                     }
                   }
@@ -7637,8 +7471,7 @@
             "schema": {
               "example": "StartDate desc",
               "type": "string",
-              "enum": ["StartDate", "StartDate desc", "EndDate", "EndDate desc"],
-              "default": "TimesheetKey"
+              "enum": ["StartDate", "StartDate desc", "EndDate", "EndDate desc"]
             },
             "example": "StartDate",
             "description": "When this parameter is combined with the URI, this endpoint will return a list of Timesheets, sorted by the available properties.\n"
@@ -7778,21 +7611,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "@odata.context": {
-                          "type": "string",
-                          "description": "The information about Karbon controllers generating this response.",
-                          "example": "https://api.karbonhq.com/v3/$metadata#Timesheets(TimeEntries())/$entity"
-                        }
-                      }
-                    },
-                    {
-                      "$ref": "#/components/schemas/GetSingleTimeSheet"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/TimesheetResponse"
                 }
               }
             }
@@ -8037,21 +7856,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "@odata.context": {
-                          "type": "string",
-                          "description": "The information about Karbon controllers generating this response.",
-                          "example": "https://api.karbonhq.com/v3/$metadata#IndividualTimeEntries/$entity"
-                        }
-                      }
-                    },
-                    {
-                      "$ref": "#/components/schemas/GetIndividualTimeEntry"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/IndividualTimeEntryResponse"
                 }
               }
             }
@@ -8249,21 +8054,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "@odata.context": {
-                          "type": "string",
-                          "description": "The information about Karbon controllers generating this response.",
-                          "example": "https://api.karbonhq.com/v3/$metadata#Users/$entity"
-                        }
-                      }
-                    },
-                    {
-                      "$ref": "#/components/schemas/GetSingleUser"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/UserResponse"
                 }
               }
             },
@@ -8474,7 +8265,7 @@
             "description": "The type of Karbon entity, which the Webhook Subscription must be associated with. Use `Multi` to retrieve the multi-type subscription created via `WebhookTypes`."
           }
         ],
-        "description": "Use the `GET` method on this endpoint to receive the details of a Webhook Subscriptions associated with the Karbon entity specified using the `WebhookType`.\n\n**Only one** Webhook Subscription can exist per entity.\n",
+        "description": "Use the `GET` method on this endpoint to receive the details of a Webhook Subscriptions associated with the Karbon entity specified using the `WebhookType`.\n\n**Only one** Webhook Subscription can exist per entity.\n\n**Polling cadence:** a subscription is not expected to be recreated regularly. Check it exists with `GET` at most every 3-4 hours, and only `POST` a replacement if that check returns `404`.\n",
         "operationId": "getWebhookSubscriptionsByWebhookType",
         "responses": {
           "200": {
@@ -8754,7 +8545,7 @@
       "post": {
         "tags": ["Webhook Subscriptions"],
         "summary": "Creates a new Webhook Subscription",
-        "description": "\n\nUse the `POST` method on create and associate a Webhook Subscriptions with a Karbon entity.\n\nYou can create **only one** Webhook Subcription per entity.\n\nPayload delivery for a webhook subscription will be retried 10 times, with increasing delays. If unsuccessful after 10 tries (no 2xx HTTP response), the subscription ends and needs to be recreated to receive further updates.\n",
+        "description": "\n\nUse the `POST` method on create and associate a Webhook Subscriptions with a Karbon entity.\n\nYou can create **only one** Webhook Subcription per entity.\n\nPayload delivery for a webhook subscription will be retried 10 times, with increasing delays. If unsuccessful after 10 tries (no 2xx HTTP response), the subscription ends and needs to be recreated to receive further updates.\n\n**Do not call this on every poll.** A subscription lasts until it's deleted or auto-cancelled after 10 failed deliveries — check with `GET /v3/WebhookSubscriptions/{WebhookType}` at most every 3-4 hours and only `POST` here when that check returns `404`. Repeatedly recreating an already-active subscription is unnecessary load on both sides.\n",
         "operationId": "createWebhookSubscription",
         "responses": {
           "201": {
@@ -9038,8 +8829,7 @@
             "name": "$orderby",
             "schema": {
               "type": "string",
-              "enum": ["StartDate", "StartDate desc", "DeadlineDate", "DeadlineDate desc"],
-              "default": "WorkItemKey"
+              "enum": ["StartDate", "StartDate desc", "DeadlineDate", "DeadlineDate desc"]
             },
             "example": "StartDate",
             "description": "When this parameter is combined with the URI, this endpoint will return a list of Work Items, sorted by the available properties. Using the `desc` variant will return items in most to least recent order.\n"
@@ -9141,41 +8931,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "@odata.context": {
-                          "type": "string",
-                          "description": "The information about Karbon controllers generating this response.",
-                          "example": "https://api.karbonhq.com/v3/$metadata#WorkItems/KarbonService.WorkItemDTO/$entity"
-                        },
-                        "@odata.type": {
-                          "type": "string",
-                          "description": "The information about Karbon Objects generating this response.",
-                          "example": "#KarbonService.WorkItemDTO"
-                        }
-                      }
-                    },
-                    {
-                      "$ref": "#/components/schemas/WorkItemWithFeeSettings"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "Description": {
-                          "type": "string",
-                          "description": "A free form text field to add more information about the Work Item",
-                          "example": "Send to Jo for review"
-                        },
-                        "ClientTaskRecipient": {
-                          "type": "string",
-                          "description": "The details about the recipient of the Client Tasks related to this Work Item. This property will always return `null`.",
-                          "example": null
-                        }
-                      }
-                    }
-                  ]
+                  "$ref": "#/components/schemas/CreatedWorkItem"
                 }
               }
             },
@@ -9310,41 +9066,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "@odata.context": {
-                          "type": "string",
-                          "description": "The information about Karbon controllers generating this response.",
-                          "example": "https://api.karbonhq.com/v3/$metadata#WorkItems/KarbonService.WorkItemDTO/$entity"
-                        },
-                        "@odata.type": {
-                          "type": "string",
-                          "description": "The information about Karbon Objects generating this response.",
-                          "example": "#KarbonService.WorkItemDTO"
-                        }
-                      }
-                    },
-                    {
-                      "$ref": "#/components/schemas/WorkItemWithFeeSettingsAndUserRoleAssignments"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "Description": {
-                          "type": "string",
-                          "description": "A free form text field to add more information about the Work Item",
-                          "example": "Send to Jo for review"
-                        },
-                        "ClientTaskRecipient": {
-                          "type": "string",
-                          "description": "The details about the recipient of the Client Tasks related to this Work Item. This property will always return `null`.",
-                          "example": null
-                        }
-                      }
-                    }
-                  ]
+                  "$ref": "#/components/schemas/WorkItemDetails"
                 }
               }
             }
@@ -9589,7 +9311,7 @@
             "description": "The Karbon-generated Work Item key"
           }
         ],
-        "description": "Use the `PATCH` method on this endpoint to update partial details of a Work Item (specified using the WorkItemKey).\n\nThis method supports editing the `Title`, `Description`, `StartDate`, `DueDate`, `DeadlineDate`, `AssigneeEmailAddress`, and `WorkType` properties. Sending any other property in the request body returns a `400`.",
+        "description": "Use the `PATCH` method on this endpoint to update partial details of a Work Item (specified using the WorkItemKey).\n\nThis method supports editing the `Title`, `Description`, `StartDate`, `DueDate`, `DeadlineDate`, `AssigneeEmailAddress`, `WorkType`, and `UserRoleAssignments` properties. Sending any other property in the request body returns a `400`.\n\n`UserRoleAssignments` replaces the full set of role assignments on the Work Item. Reassigning a role also moves any time estimates on that role to the new user.",
         "operationId": "patchWorkItemByID",
         "responses": {
           "204": {
@@ -10328,21 +10050,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "@odata.context": {
-                          "type": "string",
-                          "description": "The information about Karbon controllers generating this response.",
-                          "example": "https://api.karbonhq.com/v3/$metadata#WorkTemplates/$entity"
-                        }
-                      }
-                    },
-                    {
-                      "$ref": "#/components/schemas/GetSingleWorkTemplate"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/WorkTemplateResponse"
                 }
               }
             }
@@ -10570,6 +10278,298 @@
       }
     },
     "schemas": {
+      "InvoiceResponse": {
+        "description": "A single Invoice, with the OData context of the response",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "@odata.context": {
+                "type": "string",
+                "example": "https://api.karbonhq.com/v3/$metadata#Invoices/$entity",
+                "description": "The information about Karbon controllers generating this response."
+              }
+            }
+          },
+          { "$ref": "#/components/schemas/BillingInvoiceWithPayment" }
+        ]
+      },
+      "PaymentResponse": {
+        "description": "A single Payment, with the OData context of the response",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "@odata.context": {
+                "type": "string",
+                "example": "https://api.karbonhq.com/v3/$metadata#Payments/$entity",
+                "description": "The information about Karbon controllers generating this response."
+              }
+            }
+          },
+          { "$ref": "#/components/schemas/BillingPayment" }
+        ]
+      },
+      "BusinessCardResponse": {
+        "description": "A single Business Card, with the OData context and the entity it is connected to",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "@odata.context": {
+                "type": "string",
+                "example": "https://api.karbonhq.com/v3/$metadata#BusinessCards/$entity",
+                "description": "The information about Karbon controllers generating this response."
+              }
+            }
+          },
+          { "$ref": "#/components/schemas/BusinessCard" }
+        ]
+      },
+      "UpdateBusinessCardRequest": {
+        "description": "The Business Card details to update, with the entity it is connected to",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "EntityType": {
+                "type": "string",
+                "example": "Organization",
+                "enum": ["Contact", "Organization", "ClientGroup"],
+                "description": "The type of entity that this business card is connected to."
+              },
+              "EntityKey": {
+                "type": "string",
+                "example": "2jHPZngklwxQ",
+                "description": "The unique key for the entity specified this business card is connected to"
+              }
+            }
+          },
+          { "$ref": "#/components/schemas/BusinessCardRequest" }
+        ]
+      },
+      "ClientGroupDetails": {
+        "description": "A single Client Group, including its accounting details, business card and client team",
+        "allOf": [
+          { "$ref": "#/components/schemas/ResponseCreateClientGroup" },
+          {
+            "type": "object",
+            "properties": {
+              "AccountingDetails": {
+                "type": "string",
+                "nullable": true,
+                "description": "The accounting details associated with the Client Group. This property will be `null`."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "BusinessCard": { "$ref": "#/components/schemas/BusinessCard" }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ClientTeam": { "$ref": "#/components/schemas/ClientTeam" }
+            }
+          }
+        ]
+      },
+      "CreateClientGroupRequest": {
+        "description": "The details of the Client Group to create, including its accounting details, business card and client team",
+        "allOf": [
+          { "$ref": "#/components/schemas/CreateClientGroup" },
+          {
+            "type": "object",
+            "properties": {
+              "AccountingDetails": {
+                "type": "string",
+                "nullable": true,
+                "description": "The accounting details associated with the Client Group. This property will be `null`."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "BusinessCard": { "$ref": "#/components/schemas/BusinessCard" }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ClientTeam": { "$ref": "#/components/schemas/ClientTeam" }
+            }
+          }
+        ]
+      },
+      "UpdateClientGroupRequest": {
+        "description": "The full set of Client Group details to update, including its business card",
+        "allOf": [
+          { "$ref": "#/components/schemas/CreateClientGroup" },
+          {
+            "type": "object",
+            "properties": {
+              "BusinessCard": { "$ref": "#/components/schemas/BusinessCardRequest" }
+            }
+          }
+        ]
+      },
+      "OrganizationDetails": {
+        "description": "A single Organization, including its contacts and client team",
+        "allOf": [
+          { "$ref": "#/components/schemas/WithBusinessCardsCreateOrganizationResponse" },
+          {
+            "type": "object",
+            "properties": {
+              "Contacts": { "$ref": "#/components/schemas/ContactsCardList" }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ClientTeam": { "$ref": "#/components/schemas/ClientTeam" }
+            }
+          }
+        ]
+      },
+      "TimesheetResponse": {
+        "description": "A single Timesheet, with the OData context of the response",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "@odata.context": {
+                "type": "string",
+                "description": "The information about Karbon controllers generating this response.",
+                "example": "https://api.karbonhq.com/v3/$metadata#Timesheets(TimeEntries())/$entity"
+              }
+            }
+          },
+          { "$ref": "#/components/schemas/GetSingleTimeSheet" }
+        ]
+      },
+      "IndividualTimeEntryResponse": {
+        "description": "A single individual time entry, with the OData context of the response",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "@odata.context": {
+                "type": "string",
+                "description": "The information about Karbon controllers generating this response.",
+                "example": "https://api.karbonhq.com/v3/$metadata#IndividualTimeEntries/$entity"
+              }
+            }
+          },
+          { "$ref": "#/components/schemas/GetIndividualTimeEntry" }
+        ]
+      },
+      "UserResponse": {
+        "description": "A single User, with the OData context of the response",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "@odata.context": {
+                "type": "string",
+                "description": "The information about Karbon controllers generating this response.",
+                "example": "https://api.karbonhq.com/v3/$metadata#Users/$entity"
+              }
+            }
+          },
+          { "$ref": "#/components/schemas/GetSingleUser" }
+        ]
+      },
+      "WorkTemplateResponse": {
+        "description": "A single Work Template, with the OData context of the response",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "@odata.context": {
+                "type": "string",
+                "description": "The information about Karbon controllers generating this response.",
+                "example": "https://api.karbonhq.com/v3/$metadata#WorkTemplates/$entity"
+              }
+            }
+          },
+          { "$ref": "#/components/schemas/GetSingleWorkTemplate" }
+        ]
+      },
+      "CreatedWorkItem": {
+        "description": "The Work Item that was created, including its fee settings",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "@odata.context": {
+                "type": "string",
+                "description": "The information about Karbon controllers generating this response.",
+                "example": "https://api.karbonhq.com/v3/$metadata#WorkItems/KarbonService.WorkItemDTO/$entity"
+              },
+              "@odata.type": {
+                "type": "string",
+                "description": "The information about Karbon Objects generating this response.",
+                "example": "#KarbonService.WorkItemDTO"
+              }
+            }
+          },
+          { "$ref": "#/components/schemas/WorkItemWithFeeSettings" },
+          {
+            "type": "object",
+            "properties": {
+              "Description": {
+                "type": "string",
+                "description": "A free form text field to add more information about the Work Item",
+                "example": "Send to Jo for review"
+              },
+              "ClientTaskRecipient": {
+                "type": "string",
+                "description": "The details about the recipient of the Client Tasks related to this Work Item. This property will always return `null`.",
+                "example": null
+              }
+            }
+          }
+        ]
+      },
+      "WorkItemDetails": {
+        "description": "A single Work Item, including its fee settings and user role assignments",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "@odata.context": {
+                "type": "string",
+                "description": "The information about Karbon controllers generating this response.",
+                "example": "https://api.karbonhq.com/v3/$metadata#WorkItems/KarbonService.WorkItemDTO/$entity"
+              },
+              "@odata.type": {
+                "type": "string",
+                "description": "The information about Karbon Objects generating this response.",
+                "example": "#KarbonService.WorkItemDTO"
+              }
+            }
+          },
+          { "$ref": "#/components/schemas/WorkItemWithFeeSettingsAndUserRoleAssignments" },
+          {
+            "type": "object",
+            "properties": {
+              "Description": {
+                "type": "string",
+                "description": "A free form text field to add more information about the Work Item",
+                "example": "Send to Jo for review"
+              },
+              "ClientTaskRecipient": {
+                "type": "string",
+                "description": "The details about the recipient of the Client Tasks related to this Work Item. This property will always return `null`.",
+                "example": null
+              }
+            }
+          }
+        ]
+      },
       "BillingBaseInvoice": {
         "description": "A Karbon invoice",
         "type": "object",
@@ -10638,7 +10638,7 @@
             "example": "CAD"
           },
           "PaymentInstructions": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "Payment instructions added to the invoice",
             "example": "Payment due 7 days from invoice date"
           },
@@ -10684,12 +10684,12 @@
         ],
         "properties": {
           "InvoiceMagicLink": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "A link firms can send to clients to pay the invoice through Karbon Payments. Only returned once the invoice has been posted; otherwise `null`.",
             "example": "https://clientportal.karbonhq.com/invoice-link?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
           },
           "InvoicePdfUrl": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "A link to the rendered invoice PDF, which firms can use to preview the invoice, download it, or send it to their clients. The token in the URL is valid for 15 minutes. Only returned once the invoice has been posted or sent; otherwise `null`.",
             "example": "/v3/Files?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
           }
@@ -10744,18 +10744,18 @@
         "type": "object",
         "properties": {
           "TaxRate": {
-            "type": ["number", "null"],
+            "type": "number", "nullable": true,
             "format": "double",
             "description": "The tax rated applied to the billed amount",
             "example": 15
           },
           "TaxRateName": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The name of the tax rate applied to the billed amount",
             "example": "GST"
           },
           "TaxAmount": {
-            "type": ["number", "null"],
+            "type": "number", "nullable": true,
             "format": "double",
             "description": "The value of tax component in the billed amount",
             "example": 44.55
@@ -10808,7 +10808,7 @@
       },
       "BillingInvoiceDataService": {
         "description": "A service line item on a Karbon invoice",
-        "type": ["object", "null"],
+        "type": "object", "nullable": true,
         "allOf": [
           {
             "properties": {
@@ -10830,7 +10830,7 @@
         ]
       },
       "BillingInvoiceDataWork": {
-        "type": ["object", "null"],
+        "type": "object", "nullable": true,
         "description": "The breakdown of the billing that stems from work",
         "allOf": [
           {
@@ -11012,11 +11012,11 @@
                   "description": "The amount of the line item calculated as UnitPrice * Quantity, excluding taxes"
                 },
                 "TaxRate": {
-                  "type": ["number", "null"],
+                  "type": "number", "nullable": true,
                   "description": "The percentage tax rate, expressed as an integer - e.g. 15% is rendered as 15.0000"
                 },
                 "TaxRateName": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "description": "The user specified name of tax rate, e.g. GST, VAT, PST"
                 }
               }
@@ -11072,7 +11072,7 @@
         "description": "The details of the invoice recipient at the point in time the invoice was drafted or payment creator at the point the payment was received",
         "properties": {
           "Client": {
-            "type": ["object", "null"],
+            "type": "object", "nullable": true,
             "example": null,
             "description": "The Karbon Client Billing Contact",
             "properties": {
@@ -11177,7 +11177,7 @@
             "example": true
           },
           "OrganizationKey": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "Used on the Business Card for a Contact to specify the Organization that the Contact is related to. Will always be null for an Organization business card.",
             "example": "7NN1ySxv89B"
           },
@@ -11198,7 +11198,7 @@
             "example": ["sample@example.com", "sample.two@example.com"]
           },
           "RoleOrTitle": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The business role or title of the contact this Business Cards belongs to",
             "example": "COO"
           },
@@ -11470,7 +11470,7 @@
               "enum": ["User", "Team"]
             },
             "RoleType": {
-              "type": ["string", "null"],
+              "type": "string", "nullable": true,
               "example": "ClientOwner",
               "description": "The specific role the user or team is assigned to, can be null if a member of the client team without a specific role",
               "enum": ["ClientOwner", "ClientManager", "UserDefinedRole1", "UserDefinedRole2", null]
@@ -11497,7 +11497,7 @@
               "enum": ["Contact", "Organization"]
             },
             "AccessLevel": {
-              "type": ["string", "null"],
+              "type": "string", "nullable": true,
               "example": "Limited",
               "description": "The level of access this contact has when viewing the specified client in Karbon for Clients",
               "enum": ["Limited", "FullAccess", null]
@@ -11568,7 +11568,7 @@
             "items": {
               "type": "string",
               "maxLength": 256,
-              "examples": ["Agriculture", "Manufacturing", "Professional, Scientific and Technical Services"]
+              "example": "Agriculture"
             }
           }
         }
@@ -11622,62 +11622,62 @@
         "description": "The details specific to the Accounting firm related to this entity",
         "properties": {
           "ContactPermaKey": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "A Karbon-generated key that is used to identify the Contact (if a person)."
           },
           "OrganizationPermaKey": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "A Karbon-generated key that is used to identify the Contact (if a business or an organization)."
           },
           "BirthDate": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "format": "date-time",
             "description": "The day at which the contact (if a person) was born."
           },
           "DeathDate": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "format": "date-time",
             "description": "The day at which the contact (if a person) died."
           },
           "Salutation": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The title of the contact (if a person)",
             "enum": ["Mr", "Mrs", "Ms", "Miss", "Dr", "Prof", "Rev", null]
           },
           "Sex": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The gender of the contact (if a person)",
             "enum": ["M", "F", null]
           },
           "FinancialYearEndDay": {
-            "type": ["integer", "null"],
+            "type": "integer", "nullable": true,
             "format": "int32",
             "description": "The day of month in which the fiscal year ends for the contact"
           },
           "FinancialYearEndMonth": {
-            "type": ["integer", "null"],
+            "type": "integer", "nullable": true,
             "format": "int32",
             "description": "The month in which the fiscal year ends for the contact. Note that this is a 0 index value, so January is 0 and December is 11"
           },
           "IncorporationDate": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "format": "date-time",
             "description": "The date at which the contact (if a business or an organization) was incorporated."
           },
           "IncorporationState": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The state in which the contact (if a business or an organization) was incorporated."
           },
           "LegalName": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The legal name of the contact"
           },
           "LineOfBusiness": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The industry this contact is associated with."
           },
           "EntityType": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The entity type of the contact (if a business or an organization)",
             "enum": [
               "Corporation",
@@ -11704,7 +11704,7 @@
             ]
           },
           "TaxCountryCode": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The code of the country where the contact pays their tax.",
             "enum": [
               "US",
@@ -11727,59 +11727,59 @@
             ]
           },
           "TradingName": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The trading name of the contact (if a business or an organization)"
           },
           "AnnualRevenue": {
-            "type": ["number", "null"],
+            "type": "number", "nullable": true,
             "format": "decimal",
             "description": "The total annual revenue generated by the contact"
           },
           "BaseCurrency": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The 3-letter code, denoting the currency of annual revenue"
           },
           "GstBasis": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The method of accounting for GST/BAS",
             "enum": ["Cash", "Accruals", "None", "Close", null]
           },
           "GstPeriod": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The GST period"
           },
           "IncomeTaxInstallmentPeriod": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The income tax installment period",
             "enum": ["Monthly", "Quarterly", "Yearly", null]
           },
           "IsVATRegistered": {
-            "type": ["boolean", "null"],
+            "type": "boolean", "nullable": true,
             "description": "Set to true if the business or organization is registered for VAT"
           },
           "OrganizationValuation": {
-            "type": ["number", "null"],
+            "type": "number", "nullable": true,
             "format": "decimal",
             "description": "The present value of the company"
           },
           "PaysTax": {
-            "type": ["boolean", "null"],
+            "type": "boolean", "nullable": true,
             "description": "Set to true, if the contact has to pay tax"
           },
           "PrepareGST": {
-            "type": ["boolean", "null"],
+            "type": "boolean", "nullable": true,
             "description": "<>"
           },
           "ProvisionalTaxBasic": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "<>"
           },
           "ProvisionalTaxRatio": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "<>"
           },
           "RevenueModel": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The revenue model of the business or organization",
             "enum": [
               "Advertising",
@@ -11794,21 +11794,21 @@
             ]
           },
           "SalesTaxBasis": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The tax method",
             "enum": ["Cash", "Accruals", "None", "Close", null]
           },
           "SalesTaxPeriod": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The tax period"
           },
           "Sells": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The item that is primarily supplied by the company",
             "enum": ["Services", "Products", "Products and Services", "Other", null]
           },
           "DateSignedEngagement": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "format": "date-time",
             "description": ""
           },
@@ -11936,7 +11936,7 @@
           },
           "LegalFirm": {
             "description": "The legal firm(s) that represent the client, these can be strings or references to Karbon organizations",
-            "type": ["object", "null"],
+            "type": "object", "nullable": true,
             "properties": {
               "Name": {
                 "type": "string",
@@ -11944,7 +11944,7 @@
                 "description": "The name of the legal firm that represents the client"
               },
               "OrganizationKey": {
-                "type": ["string", "null"],
+                "type": "string", "nullable": true,
                 "description": "The Organization key of the Karbon organization client record",
                 "example": "4cYDk82rZDRn"
               }
@@ -11952,7 +11952,7 @@
           },
           "TaxProvider": {
             "description": "The provider of tax services to the client, these can be strings or references to Karbon organizations",
-            "type": ["object", "null"],
+            "type": "object", "nullable": true,
             "properties": {
               "Name": {
                 "type": "string",
@@ -11960,7 +11960,7 @@
                 "description": "The name of the tax provider"
               },
               "OrganizationKey": {
-                "type": ["string", "null"],
+                "type": "string", "nullable": true,
                 "description": "The optional Organization key of the Tax Provider client record in Karbon",
                 "example": null
               }
@@ -12055,12 +12055,12 @@
                   "description": "The full name of the Client Group"
                 },
                 "PhoneNumber": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "example": "0987888686",
                   "description": "The phone number associated with the Client Group"
                 },
                 "Website": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "example": "www.samplemanagement.com",
                   "description": "The website associated with the Client Group"
                 },
@@ -12143,7 +12143,7 @@
                   "description": "The team member in your firm who manages the work for the clients in this Client Group. You can only use the UserKey or the email address of an existing team member"
                 },
                 "Address": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "example": "42 Galaxy Way, London",
                   "description": "The Address of the Contact"
                 },
@@ -12153,7 +12153,7 @@
                   "description": "The Email Address of the Contact"
                 },
                 "PhoneNumber": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "example": "0987888686",
                   "description": "The phone number associated with the Contact"
                 },
@@ -12266,7 +12266,7 @@
                   "description": "The full name of the Organization"
                 },
                 "PhoneNumber": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "example": "0987888686",
                   "description": "The phone number associated with the Organization"
                 },
@@ -12292,7 +12292,7 @@
                   "example": "2021-12-29T07:01:53Z"
                 },
                 "UserDefinedIdentifier": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "example": "ACME-001",
                   "description": "Your own identifier for the Organization, if one has been set. This matches the behaviour already available on /v3/Contacts."
                 }
@@ -12320,7 +12320,7 @@
                 "description": "The type of the paying card"
               },
               "CardCountry": {
-                "type": ["string", "null"],
+                "type": "string", "nullable": true,
                 "example": null,
                 "description": "The country the paying card was issued in"
               },
@@ -12447,7 +12447,7 @@
             "example": "2022-01-30T00:00:00Z"
           },
           "DeadlineDate": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "format": "date-time",
             "description": "The date and time by which the Work Item should be complete according to a party outside of your firm. e.g. A tax filing date or payroll processing cut-off date.",
             "example": "2022-01-31T00:00:00Z"
@@ -12578,7 +12578,7 @@
             "example": "2022-01-30T00:00:00Z"
           },
           "DeadlineDate": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "format": "date-time",
             "description": "The date and time by which an external party has specified that the Work Item should be complete",
             "example": "2022-01-31T00:00:00Z"
@@ -12665,7 +12665,7 @@
                 "example": "FixedFee"
               },
               "FeeValue": {
-                "type": ["number", "null"],
+                "type": "number", "nullable": true,
                 "description": "The value of the fee in the currency of the Karbon account, this value must be null if FeeType is not FixedFee",
                 "example": 5150.2
               }
@@ -12788,12 +12788,12 @@
               "DueDate": {
                 "oneOf": [
                   {
-                    "type": ["string", "null"],
+                    "type": "string", "nullable": true,
                     "example": "2024-02-01T00:00:00Z",
                     "format": "date-time"
                   },
                   {
-                    "type": ["string", "null"],
+                    "type": "string", "nullable": true,
                     "example": "2024-02-01",
                     "format": "date"
                   }
@@ -12807,12 +12807,12 @@
               "DeadlineDate": {
                 "oneOf": [
                   {
-                    "type": ["string", "null"],
+                    "type": "string", "nullable": true,
                     "example": "2024-02-01T00:00:00Z",
                     "format": "date-time"
                   },
                   {
-                    "type": ["string", "null"],
+                    "type": "string", "nullable": true,
                     "example": "2024-02-01",
                     "format": "date"
                   }
@@ -12837,6 +12837,30 @@
                 "type": "string",
                 "description": "The work type label, validated against work types configured on the account. Unknown values return a `400`.",
                 "example": "Tax Return"
+              }
+            }
+          },
+          {
+            "properties": {
+              "UserRoleAssignments": {
+                "type": "array",
+                "description": "The full set of user role assignments for the Work Item. Replaces the existing assignments. Reassigning a role also moves any time estimates on that role to the new user.",
+                "items": {
+                  "type": "object",
+                  "required": ["RoleKey", "UserProfileKey"],
+                  "properties": {
+                    "RoleKey": {
+                      "type": "string",
+                      "description": "A Karbon-generated value used to identify the role of the user",
+                      "example": "2mYzTtly89Lq"
+                    },
+                    "UserProfileKey": {
+                      "type": "string",
+                      "description": "A Karbon-generated value used to identify the user",
+                      "example": "2Qy48WVCRBcP"
+                    }
+                  }
+                }
               }
             }
           }
@@ -12923,15 +12947,15 @@
             "description": "The members of the Client Group",
             "type": "array",
             "items": {
-              "type": ["object", "null"],
+              "type": "object", "nullable": true,
               "properties": {
                 "ContactKey": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "description": "A Karbon-generated value that is used to identify the Contact",
                   "example": "34yxkY51knn7"
                 },
                 "OrganizationKey": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "description": "A Karbon-generated value that is used to identify the Organization",
                   "example": "4ncPZ7q96SGc"
                 }
@@ -13006,15 +13030,15 @@
             "description": "The members of the Client Group",
             "type": "array",
             "items": {
-              "type": ["object", "null"],
+              "type": "object", "nullable": true,
               "properties": {
                 "ContactKey": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "description": "A Karbon-generated value that is used to identify the Contact",
                   "example": "34yxkY51knn7"
                 },
                 "OrganizationKey": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "description": "A Karbon-generated value that is used to identify the Organization",
                   "example": "4ncPZ7q96SGc"
                 }
@@ -13173,17 +13197,17 @@
             "description": "The title to address the Contact"
           },
           "ClientOwner": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "example": "jessica.tse@samplecompany.com",
             "description": "The team member in your firm who looks after client relationship or is responsible for the vast majority of the work of the Contact. You can only use the UserKey or the email address of an existing team member."
           },
           "ClientManager": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "example": "rodney.muller@samplecompany.com",
             "description": "The team member in your firm who manages the work for Contact. You can only use the UserKey or the email address of an existing team member."
           },
           "Address": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "example": "",
             "description": "The Address of the Contact"
           },
@@ -13751,6 +13775,11 @@
             "enum": ["WorkItem", "Contact", "Organization"],
             "description": "The type of entity the file list is associated with"
           },
+          "TotalCount": {
+            "type": "integer",
+            "example": 128,
+            "description": "The number of files matching the `$filter` expression, before `$skip` and `$top` are applied"
+          },
           "Attachments": {
             "type": "array",
             "description": "An array of Files including a name, mimetype, size, creation timestamp and download url",
@@ -13805,6 +13834,11 @@
             "type": "boolean",
             "example": false,
             "description": "Whether the file has been archived"
+          },
+          "IsShared": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the client can see the file. Files uploaded by a client, or attached to a Client Task, External Comment, Approval or eSignature, are always shared. Read-only."
           }
         }
       },
@@ -13905,7 +13939,7 @@
                   "type": "array",
                   "description": "Free-form text that has more information about the Time Entry",
                   "items": {
-                    "type": ["string", "null"],
+                    "type": "string", "nullable": true,
                     "example": "Continued working on the end-year accounting"
                   },
                   "example": ["Continued working on the end-year accounting"]
@@ -14194,7 +14228,7 @@
                   "description": "The name of the team"
                 },
                 "ParentTeamKey": {
-                  "type": ["string", "null"],
+                  "type": "string", "nullable": true,
                   "example": null,
                   "description": "The unique key of the parent team, if applicable"
                 }
@@ -14248,7 +14282,7 @@
             "maxLength": 2000
           },
           "WebhookType": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The type of Karbon entity, which the Webhook Subscription is associated with. `Multi` on the response to the `POST` that created a multi-type subscription; `null` when that same subscription is retrieved afterwards via `GET` — use `WebhookTypes` instead.",
             "example": "Contact",
             "enum": [
@@ -14308,12 +14342,12 @@
           "ScheduleEndDate": {
             "oneOf": [
               {
-                "type": ["string", "null"],
+                "type": "string", "nullable": true,
                 "example": "2026-12-31T00:00:00Z",
                 "format": "date-time"
               },
               {
-                "type": ["string", "null"],
+                "type": "string", "nullable": true,
                 "example": "2026-12-31",
                 "format": "date"
               }
@@ -14321,7 +14355,7 @@
             "description": "The date the Work Schedule should stop producing new Work Items, as an ISO8601 formatted datestamp or timestamp. Pass `null` to clear an existing end date."
           },
           "AssigneeUserKey": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "example": "3VQ8Qrq944NW",
             "description": "The key of an existing Karbon user to assign the Work Schedule's generated Work Items to. Changing this reassigns every incomplete Work Item in the series; completed Work Items are unchanged. Once set, assignee cannot be cleared."
           }
@@ -14343,7 +14377,7 @@
         "type": "object",
         "properties": {
           "AssigneeUserKey": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "example": "3VQ8Qrq944NW",
             "description": "The key of an existing Karbon user to assign the Work Schedule's generated Work Items to. On PUT, a null or omitted value leaves the current assignee unchanged. Once set, assignee cannot be cleared. Changing the assignee reassigns every incomplete Work Item in the series; completed Work Items are unchanged."
           },
@@ -14359,7 +14393,7 @@
             "example": "Custom"
           },
           "CustomFrequencyUnits": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The unit of time at which this Work Schedule should repeat. Once set, the value of this property can not be changed.\n\nThis property is only applicable if `RecurrenceFrequency` is set to `Custom`.\n",
             "enum": ["Days", "Weeks", "Months", "Years", null],
             "example": "Days"
@@ -14481,12 +14515,12 @@
           },
           "Name": { "type": "string", "example": "Audit", "description": "The name of the Team." },
           "Description": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "example": "Audit and assurance team",
             "description": "An optional description of the Team."
           },
           "ParentTeamKey": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "example": null,
             "description": "The key of the parent Team when this Team is a sub-team; otherwise null."
           }
@@ -14643,7 +14677,7 @@
             "example": "Custom"
           },
           "CustomFrequencyUnits": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The unit of time at which this Work Schedule should repeat. Once set, the value of this property can not be changed.\n\nThis property is only applicable if `RecurrenceFrequency` is set to `Custom`.\n",
             "enum": ["Days", "Weeks", "Months", "Years", null],
             "example": "Days"
@@ -14813,7 +14847,7 @@
             "example": false
           },
           "EstimatedBudget": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The estimated budget for the Work Items generated using this Work Template. This property value will be `null`.",
             "example": null
           },
@@ -14971,7 +15005,7 @@
         "type": "object",
         "properties": {
           "statusCode": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The generic HTTP Error code",
             "example": "429"
           },
@@ -15009,7 +15043,7 @@
         "type": "object",
         "properties": {
           "statusCode": {
-            "type": ["string", "null"],
+            "type": "string", "nullable": true,
             "description": "The generic HTTP Error code",
             "example": "404"
           },
@@ -16369,10 +16403,10 @@
     },
     "securitySchemes": {
       "BearerAuth": {
-        "description": "The Application ID for your API application, supplied by secure message when your Application is first registered",
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
+        "description": "The Application ID for your API application, supplied by secure message when your Application is first registered. Send it as `Bearer <application ID>`",
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization"
       },
       "ApiKeyAuth": {
         "description": "The AccessKey for your API application, found inside the Settings > Connected Apps section in Karbon",

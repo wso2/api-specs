@@ -1,12 +1,7 @@
 openapi: 3.0.4
 info:
   title: SoundCloud Public API Specification
-  description: >
-    Swagger json can be found
-    [here](https://developers.soundcloud.com/docs/api/explorer/api.json)
-
-
-    <a href="#" id="cookie-manager">Cookie manager</a>
+  description: Provides access to SoundCloud users, tracks, playlists, comments, likes, reposts and followings, so applications can browse, upload and manage audio content on behalf of authenticated users.
   contact:
     name: API issue tracker
     url: 'https://github.com/soundcloud/api'
@@ -37,7 +32,7 @@ tags:
   - name: users
     description: SoundCloud Users Endpoints.
   - name: likes
-    description: Liking Tracks & Playlists.
+    description: 'Liking Tracks, Playlists & System Playlists (stations).'
   - name: reposts
     description: Reposting Tracks & Playlists.
   - name: miscellaneous
@@ -51,48 +46,6 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/Me'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-  /me/activities:
-    get:
-      summary: Returns the authenticated user's feed
-      deprecated: true
-      tags:
-        - me
-      parameters:
-        - $ref: '#/components/parameters/access'
-        - $ref: '#/components/parameters/limit'
-      responses:
-        '200':
-          $ref: '#/components/responses/Activities'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-  /me/activities/all/own:
-    get:
-      summary: Returns the authenticated user's feed
-      deprecated: true
-      tags:
-        - me
-      parameters:
-        - $ref: '#/components/parameters/access'
-        - $ref: '#/components/parameters/limit'
-      responses:
-        '200':
-          $ref: '#/components/responses/Activities'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-  /me/activities/tracks:
-    get:
-      summary: Returns the authenticated user's recent track related feed.
-      deprecated: true
-      tags:
-        - me
-      parameters:
-        - $ref: '#/components/parameters/access'
-        - $ref: '#/components/parameters/limit'
-      responses:
-        '200':
-          $ref: '#/components/responses/Activities'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /me/feed:
@@ -167,6 +120,21 @@ paths:
           $ref: '#/components/responses/Playlists'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /me/likes/system-playlists:
+    get:
+      summary: >-
+        Returns a list of liked system playlists (stations) of the authenticated
+        user.
+      tags:
+        - me
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/linked_partitioning'
+      responses:
+        '200':
+          $ref: '#/components/responses/SystemPlaylists'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
   /me/followings:
     get:
       summary: Returns a list of users who are followed by the authenticated user.
@@ -197,22 +165,6 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
   '/me/followings/{user_urn}':
-    get:
-      summary: >-
-        Returns a user who is followed by the authenticated user. (use
-        /users/{user_urn} instead, to fetch the user details)
-      deprecated: true
-      tags:
-        - me
-      parameters:
-        - $ref: '#/components/parameters/user_urn'
-      responses:
-        '200':
-          $ref: '#/components/responses/User'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
     put:
       summary: Follows a user.
       description: >-
@@ -242,7 +194,7 @@ paths:
         - $ref: '#/components/parameters/user_urn_to_follow'
       responses:
         '200':
-          description: Success
+          description: The user was unfollowed.
           content:
             application/json; charset=utf-8:
               examples:
@@ -266,21 +218,6 @@ paths:
           $ref: '#/components/responses/Users'
         '401':
           $ref: '#/components/responses/Unauthorized'
-  '/me/followers/{follower_urn}':
-    get:
-      summary: >-
-        Returns a user who is following the authenticated user. (use
-        /users/{user_urn} instead, to fetch the user details)
-      deprecated: true
-      tags:
-        - me
-      parameters:
-        - $ref: '#/components/parameters/follower_urn'
-      responses:
-        '200':
-          $ref: '#/components/responses/User'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
   /me/playlists:
     get:
       summary: Returns user’s playlists (sets).
@@ -300,7 +237,7 @@ paths:
           $ref: '#/components/responses/NotFound'
   /me/tracks:
     get:
-      summary: Returns a list of user's tracks.
+      summary: Returns a list of the authenticated user's tracks.
       tags:
         - me
       parameters:
@@ -372,6 +309,7 @@ paths:
       tags:
         - tracks
       requestBody:
+        description: Track metadata and the audio file to upload.
         content:
           multipart/form-data:
             schema:
@@ -691,7 +629,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     post:
-      summary: Returns the newly created comment on success
+      summary: Creates a comment on a track.
       tags:
         - tracks
       parameters:
@@ -701,7 +639,7 @@ paths:
           Body of a comment
         required: true
         content:
-          application/json; charset=utf-8:
+          application/json:
             schema:
               type: object
               properties:
@@ -839,23 +777,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
-  '/users/{user_urn}/favorites':
-    get:
-      summary: >-
-        Returns a list of user's favorited or liked tracks. (use
-        /users/:userId/likes/tracks instead, to fetch a user's likes)
-      deprecated: true
-      tags:
-        - users
-      parameters:
-        - $ref: '#/components/parameters/user_urn'
-        - $ref: '#/components/parameters/limit'
-        - $ref: '#/components/parameters/linked_partitioning'
-      responses:
-        '200':
-          $ref: '#/components/responses/Tracks'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
   '/users/{user_urn}/followers':
     get:
       summary: Returns a list of user’s followers.
@@ -884,25 +805,6 @@ paths:
           $ref: '#/components/responses/Users'
         '401':
           $ref: '#/components/responses/Unauthorized'
-  '/users/{user_urn}/followings/{following_urn}':
-    get:
-      summary: >-
-        Returns a user's following. (use /users/{user_urn} instead, to fetch the
-        user details)
-      description: Returns (following_id) that is followed by (user_urn).
-      deprecated: true
-      tags:
-        - users
-      parameters:
-        - $ref: '#/components/parameters/user_urn'
-        - $ref: '#/components/parameters/following_urn'
-      responses:
-        '200':
-          $ref: '#/components/responses/User'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
   '/users/{user_urn}/playlists':
     get:
       summary: Returns a list of user's playlists.
@@ -921,7 +823,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
   '/users/{user_urn}/tracks':
     get:
-      summary: Returns a list of user's tracks.
+      summary: Returns a list of a given user's tracks.
       tags:
         - users
       parameters:
@@ -981,6 +883,24 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/Playlists'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  '/users/{user_urn}/likes/system-playlists':
+    get:
+      summary: Returns a list of user's liked system playlists (stations).
+      tags:
+        - users
+      parameters:
+        - $ref: '#/components/parameters/user_urn'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/linked_partitioning'
+      responses:
+        '200':
+          $ref: '#/components/responses/SystemPlaylists'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1059,7 +979,7 @@ paths:
           $ref: '#/components/responses/NotFound'
   '/likes/playlists/{playlist_urn}':
     post:
-      summary: Likes a playlist.
+      summary: Likes a playlist or system playlist (station).
       tags:
         - likes
       parameters:
@@ -1076,7 +996,7 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
     delete:
-      summary: Unlikes a playlist.
+      summary: Unlikes a playlist or system playlist (station).
       tags:
         - likes
       parameters:
@@ -1086,6 +1006,8 @@ paths:
           $ref: '#/components/responses/Success'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
   '/reposts/tracks/{track_urn}':
@@ -1098,20 +1020,6 @@ paths:
       responses:
         '201':
           description: Created
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      summary: Removes a repost on a track as the authenticated user
-      deprecated: true
-      tags:
-        - reposts
-      parameters:
-        - $ref: '#/components/parameters/test_track_urn'
-      responses:
-        '200':
-          description: Success
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -1164,7 +1072,7 @@ paths:
           description: Internal Server Error
   /sign-out:
     post:
-      summary: invalidates session associated with current token
+      summary: Invalidates the session associated with the current token.
       responses:
         '200':
           description: Success
@@ -1187,14 +1095,6 @@ components:
             type: integer
             description: Return tracks with at most this bpm value
             example: 456
-    client_id:
-      in: query
-      name: client_id
-      required: true
-      schema:
-        type: string
-      description: The client id belonging to your application
-      example: some client
     created_at:
       in: query
       name: created_at
@@ -1239,15 +1139,6 @@ components:
         type: string
       description: A comma separated list of genres
       example: 'Pop,House'
-    ids:
-      in: query
-      name: ids
-      required: false
-      deprecated: true
-      schema:
-        type: string
-      description: A comma separated list of track ids to filter on
-      example: '1,2,3'
     urns:
       in: query
       name: urns
@@ -1285,42 +1176,6 @@ components:
         type: string
       description: search
       example: hello
-    redirect_uri:
-      in: query
-      name: redirect_uri
-      required: true
-      schema:
-        type: string
-      description: The redirect uri you have configured for your application
-      example: 'https://soundcloud.com'
-    response_type:
-      in: query
-      name: response_type
-      required: true
-      schema:
-        type: string
-        enum:
-          - code
-      description: Support only the Authorization Code Flow
-      example: code
-    scope:
-      in: query
-      name: scope
-      required: true
-      schema:
-        type: string
-      description: Scope. Leave blank by default
-      example: default
-    state:
-      in: query
-      name: state
-      required: false
-      schema:
-        type: string
-      description: >-
-        Any value included here will be appended to the redirect URI. Use this
-        for CSRF protection.
-      example: encrypted_session_info
     tags:
       in: query
       name: tags
@@ -1420,30 +1275,6 @@ components:
         A boolean flag to request a playlist with or without tracks. Default is
         `true`.
       example: true
-    comment_urn:
-      in: path
-      name: comment_urn
-      required: true
-      schema:
-        type: string
-      description: SoundCloud comment urn
-      example: 'soundcloud:comments:123456'
-    follower_urn:
-      in: path
-      name: follower_urn
-      required: true
-      schema:
-        type: string
-      description: SoundCloud User id to denote a Follower
-      example: 'soundcloud:users:743372812'
-    following_urn:
-      in: path
-      name: following_urn
-      required: true
-      schema:
-        type: string
-      description: SoundCloud User id to denote a Following of a user
-      example: 'soundcloud:users:25219981'
     system_playlist_id:
       in: path
       name: id
@@ -1461,7 +1292,16 @@ components:
       required: true
       schema:
         type: string
-      description: SoundCloud playlist id
+      description: >
+        User playlist URN or system playlist (station) URN.
+
+
+        Examples:
+
+        - User playlist: `soundcloud:playlists:1212781357`
+
+        - System playlist (station):
+        `soundcloud:system-playlists:track-stations:2287580618`
       example: 'soundcloud:playlists:1212781357'
     fake_playlist_urn:
       in: path
@@ -1479,14 +1319,6 @@ components:
         type: string
       description: SoundCloud playlist id
       example: 'soundcloud:playlists:1205584273'
-    tag:
-      in: path
-      name: tag
-      required: true
-      schema:
-        type: string
-      description: tag
-      example: some tag
     track_urn:
       in: path
       name: track_urn
@@ -1546,43 +1378,6 @@ components:
           tokenUrl: 'https://secure.soundcloud.com/oauth/token'
           scopes: {}
   schemas:
-    OAuthToken:
-      type: object
-      properties:
-        grant_type:
-          type: string
-          description: 'One of `authorization_code`, `client_credentials`, `refresh_token`'
-          example: authorization_code
-          enum:
-            - authorization_code
-            - refresh_token
-            - client_credentials
-        client_id:
-          type: string
-          description: Client ID
-          example: CLIENT_ID
-        client_secret:
-          type: string
-          description: Client secret
-          example: CLIENT_SECRET
-        code:
-          type: string
-          description: Authorization code. Required on `grant_type = authorization_code`.
-          example: 1-123456-12345678-FAbcfbe9ir2wdj0
-        redirect_uri:
-          type: string
-          description: >-
-            Redirect URI. Required on `grant_type =
-            (authorization_code|refresh_token)`.
-          example: 'https://mywebsite/auth/soundcloud'
-        refresh_token:
-          type: string
-          description: Refresh token. Required on `grant_type = refresh_token`.
-          example: 1234c331329477150e7b6056ff212345
-      required:
-        - grant_type
-        - client_id
-        - client_secret
     TrackMetadataRequest:
       type: object
       properties:
@@ -2200,25 +1995,24 @@ components:
         subscriptions:
           description: a list subscriptions associated with the user
           deprecated: true
+          type: array
           items:
-            type: array
-            anyOf:
-              - description: subscription
+            description: subscription
+            properties:
+              product:
+                description: product
                 properties:
-                  product:
-                    description: product
-                    properties:
-                      id:
-                        description: subscription id instance.
-                        type: string
-                      name:
-                        description: subscription name instance.
-                        type: string
-                    type: object
-                  recurring:
-                    description: if the subscription is recurring or not
-                    type: boolean
+                  id:
+                    description: subscription id instance.
+                    type: string
+                  name:
+                    description: subscription name instance.
+                    type: string
                 type: object
+              recurring:
+                description: if the subscription is recurring or not
+                type: boolean
+            type: object
     Me:
       type: object
       description: SoundCloud Me object
@@ -2322,25 +2116,24 @@ components:
           type: integer
         subscriptions:
           description: a list subscriptions associated with the user
+          type: array
           items:
-            type: array
-            anyOf:
-              - description: subscription
+            description: subscription
+            properties:
+              product:
+                description: product
                 properties:
-                  product:
-                    description: product
-                    properties:
-                      id:
-                        description: subscription id instance.
-                        type: string
-                      name:
-                        description: subscription name instance.
-                        type: string
-                    type: object
-                  recurring:
-                    description: if the subscription is recurring or not
-                    type: boolean
+                  id:
+                    description: subscription id instance.
+                    type: string
+                  name:
+                    description: subscription name instance.
+                    type: string
                 type: object
+              recurring:
+                description: if the subscription is recurring or not
+                type: boolean
+            type: object
         track_count:
           description: number of public tracks.
           type: integer
@@ -2480,9 +2273,9 @@ components:
           description: Track URI.
           type: string
         user:
+          description: User who uploaded a track.
           allOf:
             - $ref: '#/components/schemas/User'
-            - description: User who uploaded a track
         user_favorite:
           description: >-
             Is user's favourite. It is only set when fetching search results or
@@ -2548,6 +2341,21 @@ components:
             $ref: '#/components/schemas/Track'
         next_href:
           type: string
+    TracksResult:
+      description: Tracks returned either as a paginated collection or as a plain list, depending on the linked_partitioning query parameter.
+      oneOf:
+        - $ref: '#/components/schemas/Tracks'
+        - $ref: '#/components/schemas/TracksList'
+    PlaylistsResult:
+      description: Playlists returned either as a paginated collection or as a plain list, depending on the linked_partitioning query parameter.
+      oneOf:
+        - $ref: '#/components/schemas/Playlists'
+        - $ref: '#/components/schemas/PlaylistsArray'
+    SystemPlaylistsResult:
+      description: System playlists returned either as a paginated collection or as a plain list, depending on the linked_partitioning query parameter.
+      oneOf:
+        - $ref: '#/components/schemas/SystemPlaylists'
+        - $ref: '#/components/schemas/SystemPlaylistsArray'
     TracksList:
       deprecated: true
       type: array
@@ -2653,7 +2461,9 @@ components:
           description: Playlist URI.
           type: string
         user:
-          $ref: '#/components/schemas/User'
+          description: User who created the playlist.
+          allOf:
+            - $ref: '#/components/schemas/User'
         user_urn:
           description: User identifier.
           type: string
@@ -2661,9 +2471,9 @@ components:
           description: Count of playlist likes.
           type: integer
         label:
+          description: User who owns the record label of the playlist.
+          nullable: true
           allOf:
-            - type: object
-              nullable: true
             - $ref: '#/components/schemas/User'
         tracks_uri:
           description: tracks URI.
@@ -2718,6 +2528,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Track'
+    SystemPlaylists:
+      type: object
+      properties:
+        collection:
+          type: array
+          items:
+            $ref: '#/components/schemas/SystemPlaylist'
+        next_href:
+          type: string
+    SystemPlaylistsArray:
+      deprecated: true
+      type: array
+      items:
+        $ref: '#/components/schemas/SystemPlaylist'
     Playlists:
       type: object
       properties:
@@ -2737,6 +2561,7 @@ components:
       description: User's activities.
       properties:
         collection:
+          description: List of activities.
           type: array
           items:
             type: object
@@ -2764,8 +2589,10 @@ components:
                   - $ref: '#/components/schemas/Track'
                   - $ref: '#/components/schemas/Playlist'
         next_href:
+          description: URL of the next page of activities.
           type: string
         future_href:
+          description: URL to fetch activities newer than this page.
           type: string
     WebProfiles:
       type: array
@@ -2893,32 +2720,12 @@ components:
           examples:
             default:
               $ref: '#/components/examples/Successful'
-    Accepted:
-      description: Accepted
-      content:
-        application/json; charset=utf-8:
-          examples:
-            default:
-              $ref: '#/components/examples/Accepted'
     Found:
       description: Found
       content:
         application/json; charset=utf-8:
           schema:
             $ref: '#/components/schemas/Found'
-    FoundHtml:
-      description: Found
-      content:
-        application/json; charset=utf-8:
-          schema:
-            type: string
-    Created:
-      description: Created
-      content:
-        application/json; charset=utf-8:
-          examples:
-            default:
-              $ref: '#/components/examples/Created'
     BadRequest:
       description: Bad Request
       content:
@@ -3011,9 +2818,7 @@ components:
       content:
         application/json; charset=utf-8:
           schema:
-            oneOf:
-              - $ref: '#/components/schemas/Tracks'
-              - $ref: '#/components/schemas/TracksList'
+            $ref: '#/components/schemas/TracksResult'
           examples:
             default:
               $ref: '#/components/examples/Tracks'
@@ -3046,14 +2851,23 @@ components:
           examples:
             default:
               $ref: '#/components/examples/SystemPlaylist'
+    SystemPlaylists:
+      description: Success
+      content:
+        application/json; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/SystemPlaylistsResult'
+          examples:
+            default:
+              $ref: '#/components/examples/SystemPlaylists'
+            systemPlaylistsArray:
+              $ref: '#/components/examples/SystemPlaylistsArray'
     Playlists:
       description: Success
       content:
         application/json; charset=utf-8:
           schema:
-            oneOf:
-              - $ref: '#/components/schemas/Playlists'
-              - $ref: '#/components/schemas/PlaylistsArray'
+            $ref: '#/components/schemas/PlaylistsResult'
           examples:
             default:
               $ref: '#/components/examples/Playlists'
@@ -3118,13 +2932,6 @@ components:
               $ref: '#/components/examples/Playlist/value'
         next_href: 'https://api.soundcloud.com/me/activities?limit=10&cursor=00000'
         future_href: 'https://api.soundcloud.com/me/activities?limit=10&cursor=000001'
-    ExpiringToken:
-      value:
-        access_token: some string
-        expires_in: 3599
-        scope: ''
-        refresh_token: some string
-        token_type: bearer
     CreateUpdatePlaylistRequest:
       value:
         playlist:
@@ -3246,6 +3053,15 @@ components:
         query_urn: 'soundcloud:queries:abc'
         tracks:
           - $ref: '#/components/examples/Track/value'
+    SystemPlaylists:
+      value:
+        collection:
+          $ref: '#/components/examples/SystemPlaylist/value'
+        next_href: 'https://api.soundcloud.com/collection?page_size=10&cursor=1234567'
+    SystemPlaylistsArray:
+      description: 'Deprecated, use SystemPlaylists instead.'
+      value:
+        $ref: '#/components/examples/SystemPlaylist/value'
     Playlists:
       value:
         collection:
@@ -3372,47 +3188,16 @@ components:
     Successful:
       value:
         status: 200 - Successful
-    Accepted:
-      value:
-        status: 202 - Accepted
-    Created:
-      value:
-        status: 201 - Created
-    ErrorUnsupportedGrant:
-      value:
-        code: 400
-        message: unsupported_grant
-        link: 'https://developers.soundcloud.com/docs/api/guide#authentication'
     BadRequest:
       value:
         code: 400
         message: 'Detailed message of errors, when available'
         link: 'https://developers.soundcloud.com/docs/api/explorer/open-api'
-    ErrorInvalidGrant:
-      value:
-        code: 400
-        message: invalid_grant
-        link: 'https://developers.soundcloud.com/docs/api/guide#authentication'
     Unauthorized:
       value:
         code: 401
         message: 'Detailed message of errors, when available'
         link: 'https://developers.soundcloud.com/docs/api/explorer/open-api'
-    ErrorInvalidScope:
-      value:
-        code: 401
-        message: invalid_scope
-        link: 'https://developers.soundcloud.com/docs/api/guide#authentication'
-    ErrorInvalidClient:
-      value:
-        code: 401
-        message: invalid_client
-        link: 'https://developers.soundcloud.com/docs/api/guide#authentication'
-    ErrorUnauthorizedClient:
-      value:
-        code: 401
-        message: unauthorized_client
-        link: 'https://developers.soundcloud.com/docs/api/guide#authentication'
     Forbidden:
       value:
         code: 403
@@ -3437,7 +3222,4 @@ components:
     OK:
       value:
         status: Status(200) - OK
-    TrackMetadataRequest:
-      value:
-        'track[title]': Updated Test Track
 

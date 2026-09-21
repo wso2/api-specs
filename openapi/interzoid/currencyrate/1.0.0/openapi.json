@@ -1,6 +1,6 @@
 
 {
-  "openapi": "3.1.0",
+  "openapi": "3.0.3",
   "info": {
     "title": "Get Live Currency Rate API",
     "description": "This API provides real-time currency exchange rates for a specified currency symbol, leveraging up-to-date financial data sources.\nTo use this API, you need an API key. Register for an API key at [Interzoid Registration](https://www.interzoid.com/register-api-account).\nFor more information about this API, visit the [Interzoid Live Currency Exchange Rates API Documentation](https://www.interzoid.com/apis/live-currency-exchange-rates).\nYou can also try this API [interactively](https://try.interzoid.com) or in high-speed [batch mode](https://batch.interzoid.com).\n",
@@ -37,21 +37,6 @@
         "summary": "Retrieve Live Currency Exchange Rate",
         "description": "Retrieves the current exchange rate for a given currency symbol. Include your API key (license) in the request. Register for an API key at https://www.interzoid.com/register-api-account.\n",
         "parameters": [
-          {
-            "name": "license",
-            "in": "query",
-            "required": true,
-            "description": "Your API license key. Register for an API key at [Interzoid Registration](https://www.interzoid.com/register-api-account).\n",
-            "schema": {
-              "type": "string"
-            },
-            "examples": {
-              "license": {
-                "summary": "API Key Example",
-                "value": "r2d7df664a7c4ef6h8k"
-              }
-            }
-          },
           {
             "name": "symbol",
             "in": "query",

@@ -30,7 +30,7 @@ paths:
       parameters:
         - name: page
           in: query
-          description: Page number which specifies the set of records to retrieve. By default the number of the records per set is 10. Example - https://api.xero.com/bankfeeds.xro/1.0/FeedConnections?page=1 to get the second set of the records. When page value is not a number or a negative number, by default, the first set of records is returned.
+          description: Page number which specifies the set of records to retrieve. By default the number of the records per set is 10. Example - https://api.xero.com/bankfeeds.xro/1.0/FeedConnections?page=2 to get the second set of the records. When page value is not a number or a negative number, by default, the first set of records is returned.
           schema:
             type: integer
             example: 1
@@ -42,7 +42,7 @@ paths:
             example: 100
       responses:
         "202":
-          description: search results matching criteria returned with pagination and items array
+          description: A page of feed connections, with pagination details
           content:
             application/json:
               schema:
@@ -78,7 +78,7 @@ paths:
             - bankfeeds
       tags:
         - BankFeeds
-      summary: Create one or more new feed connection
+      summary: Creates one or more new feed connections
       parameters:
         - $ref: "#/components/parameters/idempotencyKey"
       operationId: createFeedConnections
@@ -100,7 +100,7 @@ paths:
                   currency: GBP
       responses:
         "202":
-          description: success new feed connection(s)response
+          description: The submitted feed connections, each with its status
           content:
             application/json:
               schema:
@@ -134,7 +134,7 @@ paths:
             - bankfeeds
       tags:
         - BankFeeds
-      summary: Retrieve single feed connection based on a unique id provided
+      summary: Retrieves a single feed connection by its unique ID
       operationId: getFeedConnection
       description: By passing in a FeedConnection Id options, you can search for matching feed connections
       parameters:
@@ -147,7 +147,7 @@ paths:
             format: uuid
       responses:
         "200":
-          description: success returns a FeedConnection object matching the id in response
+          description: The feed connection matching the given ID
           content:
             application/json:
               schema:
@@ -172,7 +172,7 @@ paths:
             - bankfeeds
       tags:
         - BankFeeds
-      summary: Delete an existing feed connection
+      summary: Deletes one or more existing feed connections
       parameters:
         - $ref: "#/components/parameters/idempotencyKey"
       operationId: deleteFeedConnections
@@ -189,7 +189,7 @@ paths:
                 - id: b4cc693b-24d9-42ec-a6d4-2943d253ff63
       responses:
         "202":
-          description: Success response for deleted feed connection
+          description: The feed connections submitted for deletion, each with its status
           content:
             application/json:
               schema:
@@ -215,13 +215,13 @@ paths:
             - bankfeeds
       tags:
         - BankFeeds
-      summary: Retrieve all statements
+      summary: Retrieves all statements
       operationId: getStatements
       description: By passing in parameters, you can search for matching statements
       parameters:
         - in: query
           name: page
-          description: unique id for single object
+          description: Page number which specifies the set of records to retrieve. By default the number of the records per set is 10. Example - https://api.xero.com/bankfeeds.xro/1.0/Statements?page=2 to get the second set of the records. When page value is not a number or a negative number, by default, the first set of records is returned.
           required: false
           schema:
             type: integer
@@ -235,19 +235,21 @@ paths:
             format: int32
         - name: Xero-Application-Id
           in: header
+          description: Xero identifier of the application making the request
           required: false
           schema:
             type: string
             default: 00000000-0000-0000-0000-0000000010000
         - name: Xero-User-Id
           in: header
+          description: Xero identifier of the user on whose behalf the request is made
           required: false
           schema:
             type: string
             default: 00000000-0000-0000-0000-0000030000000
       responses:
         "200":
-          description: success returns Statements array of objects response
+          description: A page of statements, with pagination details
           content:
             application/json:
               schema:
@@ -265,12 +267,12 @@ paths:
                     startDate: "2019-08-01"
                     endDate: "2019-08-15"
                     startBalance:
-                      amount: "100.0000"
+                      amount: 100.0000
                       creditDebitIndicator: CREDIT
                     endBalance:
-                      amount: "150.0000"
+                      amount: 150.0000
                       creditDebitIndicator: CREDIT
-                    statementLineCount: "1"
+                    statementLineCount: 1
                     errors:
                       - type: duplicate-statement
                         title: Duplicate Statement Received
@@ -282,12 +284,12 @@ paths:
                     startDate: "2019-08-01"
                     endDate: "2019-08-15"
                     startBalance:
-                      amount: "100.0000"
+                      amount: 100.0000
                       creditDebitIndicator: CREDIT
                     endBalance:
-                      amount: "150.0000"
+                      amount: 150.0000
                       creditDebitIndicator: CREDIT
-                    statementLineCount: "1"
+                    statementLineCount: 1
         "400":
           description: bad input parameter
           content:
@@ -312,7 +314,7 @@ paths:
       x-hasBankFeedsValidationError: true
       responses:
         "202":
-          description: Success returns Statements array of objects in response
+          description: The submitted statements, each with its status
           content:
             application/json:
               schema:
@@ -452,7 +454,7 @@ paths:
             - bankfeeds
       tags:
         - BankFeeds
-      summary: Retrieve single statement based on unique id provided
+      summary: Retrieves a single statement by its unique ID
       operationId: getStatement
       description: By passing in a statement id, you can search for matching statements
       parameters:
@@ -465,7 +467,7 @@ paths:
             format: uuid
       responses:
         "200":
-          description: search results matching id for single statement
+          description: The statement matching the given ID
           content:
             application/json:
               schema:
@@ -477,12 +479,12 @@ paths:
                 startDate: "2019-08-11"
                 endDate: "2019-10-11"
                 startBalance:
-                  amount: "100.0000"
+                  amount: 100.0000
                   creditDebitIndicator: CREDIT
                 endBalance:
-                  amount: "150.0000"
+                  amount: 150.0000
                   creditDebitIndicator: CREDIT
-                statementLineCount: "1"
+                statementLineCount: 1
         "404":
           description: Statement not found
 components:
@@ -519,17 +521,22 @@ components:
     FeedConnections:
       externalDocs:
         url: https://developer.xero.com/documentation/bank-feeds-api/feed-connections
+      description: A page of feed connections, or the feed connections submitted in a create or delete request
       type: object
       properties:
         pagination:
-          $ref: "#/components/schemas/Pagination"
+          allOf:
+            - $ref: "#/components/schemas/Pagination"
+          description: Pagination details of the returned page of results
         items:
           type: array
+          description: List of feed connections
           items:
             $ref: "#/components/schemas/FeedConnection"
     FeedConnection:
       externalDocs:
         url: https://developer.xero.com/documentation/bank-feeds-api/feed-connections
+      description: A feed connection that links a financial institution account to a bank account in a Xero organisation
       type: object
       properties:
         id:
@@ -564,9 +571,13 @@ components:
           example: BANK
           description: High level bank account type - BANK CREDITCARD BANK encompasses all bank account types other than credit cards.
         currency:
-          $ref: "#/components/schemas/CurrencyCode"
+          allOf:
+            - $ref: "#/components/schemas/CurrencyCode"
+          description: Currency of the bank account, as an ISO-4217 currency code
         country:
-          $ref: "#/components/schemas/CountryCode"
+          allOf:
+            - $ref: "#/components/schemas/CountryCode"
+          description: Country of the bank account, as an ISO-3166 alpha-2 country code
         status:
           type: string
           enum:
@@ -575,19 +586,26 @@ components:
           example: REJECTED
           description: the current status of the feed connection
         error:
-          $ref: "#/components/schemas/Error"
+          allOf:
+            - $ref: "#/components/schemas/Error"
+          description: Details of why the feed connection request was rejected
     Statements:
       externalDocs:
         url: https://developer.xero.com/documentation/bank-feeds-api/statements
+      description: A page of statements, or the statements submitted in a create request
       type: object
       properties:
         pagination:
-          $ref: "#/components/schemas/Pagination"
+          allOf:
+            - $ref: "#/components/schemas/Pagination"
+          description: Pagination details of the returned page of results
         items:
           type: array
+          description: List of statements
           items:
             $ref: "#/components/schemas/Statement"
     Pagination:
+      description: Pagination details of the returned page of results
       type: object
       properties:
         page:
@@ -607,6 +625,7 @@ components:
           example: 2
           description: Number of items returned
     Statement:
+      description: A bank statement delivered to a feed connection, with its opening and closing balances and statement lines
       type: object
       properties:
         id:
@@ -637,18 +656,26 @@ components:
           example: "2018-07-27"
           description: Closing balance date ISO-8601 YYYY-MM-DD
         startBalance:
-          $ref: "#/components/schemas/StartBalance"
+          allOf:
+            - $ref: "#/components/schemas/StartBalance"
+          description: Opening balance of the statement
         endBalance:
-          $ref: "#/components/schemas/EndBalance"
+          allOf:
+            - $ref: "#/components/schemas/EndBalance"
+          description: Closing balance of the statement
         statementLines:
-          $ref: "#/components/schemas/StatementLines"
+          allOf:
+            - $ref: "#/components/schemas/StatementLines"
+          description: Transaction lines of the statement
         errors:
           type: array
+          description: Details of why the statement was rejected
           items:
             $ref: "#/components/schemas/Error"
         statementLineCount:
           type: integer
           example: 1
+          description: Number of statement lines in the statement
     StartBalance:
       description: The starting balance of the statement
       type: object
@@ -660,7 +687,9 @@ components:
           example: "9.0000"
           description: decimal(19,4) unsigned Opening/closing balance amount.
         creditDebitIndicator:
-          $ref: "#/components/schemas/CreditDebitIndicator"
+          allOf:
+            - $ref: "#/components/schemas/CreditDebitIndicator"
+          description: Whether the opening balance is a credit or a debit, from the perspective of the customer
     EndBalance:
       description: The StartBalance plus all the Statement Line Amounts should be equal to the EndBalance Amount.
       type: object
@@ -670,9 +699,13 @@ components:
           format: double
           x-is-money: true
           example: "10.1340"
+          description: decimal(19,4) unsigned closing balance amount
         creditDebitIndicator:
-          $ref: "#/components/schemas/CreditDebitIndicator"
+          allOf:
+            - $ref: "#/components/schemas/CreditDebitIndicator"
+          description: Whether the closing balance is a credit or a debit, from the perspective of the customer
     StatementLines:
+      description: The transaction lines of a statement
       type: array
       items:
         $ref: "#/components/schemas/StatementLine"
@@ -697,7 +730,9 @@ components:
           example: "5.00"
           description: Transaction amount
         creditDebitIndicator:
-          $ref: "#/components/schemas/CreditDebitIndicator"
+          allOf:
+            - $ref: "#/components/schemas/CreditDebitIndicator"
+          description: Whether the transaction is a credit or a debit, from the perspective of the customer
         transactionId:
           type: string
           example: transaction-id-2
@@ -1103,7 +1138,7 @@ components:
         - NG
         - NI
         - NL
-        - NO
+        - "NO"
         - NP
         - NR
         - NU

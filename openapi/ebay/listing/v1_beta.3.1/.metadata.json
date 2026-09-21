@@ -1,0 +1,13 @@
+{
+    "name": "eBay Listing API",
+    "baseUrl": "https://api.ebay.com",
+    "documentationUrl": "https://developer.ebay.com/develop/api/sell/listing_gql",
+    "description": "The eBay Listing API converts between eBay listings and the Inventory API's offer and inventory item model. It bulk-migrates existing single-variation and multi-variation listings into the inventory-based selling model.",
+    "tags": [
+        "ebay",
+        "e-commerce",
+        "seller",
+        "listing",
+        "official"
+    ]
+}

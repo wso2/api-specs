@@ -1,216 +1,7 @@
----
 openapi: 3.0.0
 info:
   title: Recurly V3 API
-  description: |
-    # Getting Started
-
-    ## Versioning
-    The V3 API is versioned to allow stability for integrators and
-    flexibility for Recurly to continue making improvements.
-
-    The versions follow a format that incorporates the approximate date the
-    changes were released in a YYYY-MM-DD format, e.g. `v2021-02-25`.
-
-    > *WARNING*: Specifying a version is required to get a successful response.
-
-    Each request should specify a version using the `Accept` header:
-    * `Accept: application/vnd.recurly.v2021-02-25`
-    * `Accept: application/vnd.recurly.v2021-02-25+json`
-
-    All responses will include a `Recurly-Version` header with the API version
-    used to process the request:
-    ```
-    Recurly-Version: recurly.v2021-02-25
-    ```
-
-    Recurly's client libraries correspond with API versions as listed below.
-
-    <table>
-      <tr>
-        <th>API Version</th>
-        <th>Client Library Version</th>
-      </tr>
-      <tr>
-        <td>v2021-02-25</td>
-        <td>4.x</td>
-      </tr>
-      <tr>
-        <td>v2019-10-10</td>
-        <td>3.x</td>
-      </tr>
-    </table>
-
-    Client library releases:
-
-    * [Node.js](https://github.com/recurly/recurly-client-node/releases)
-    * [Python](https://github.com/recurly/recurly-client-python/releases)
-    * [.NET](https://github.com/recurly/recurly-client-dotnet/releases)
-    * [Ruby](https://github.com/recurly/recurly-client-ruby/releases)
-    * [Java](https://github.com/recurly/recurly-client-java/releases)
-    * [PHP](https://github.com/recurly/recurly-client-php/releases)
-    * [Go](https://github.com/recurly/recurly-client-go/releases)
-
-    Client libraries follow semantic versioning. For example, [Ruby client library
-    version 3.18.1](https://github.com/recurly/recurly-client-ruby/releases/tag/3.18.1)
-    represents major version `3`, minor version `18` with patch `1`.
-
-    We encourage you to update to the latest version of the API and corresponding client library,
-    as most recent versions are more performant than their predecessors. See the
-    [changelog](https://recurly.com/developers/api/changelog.html) for a comprehensive list of changes
-    introduced in the latest API version.
-
-    ### Default Versions
-    Specifying a version is required to get a successful response. If you wish to
-    receive the latest version and are willing to accept the risk of breaking changes,
-    you may specify a version of `latest`.
-
-    The following media types will default the newest version of
-    the API:
-
-    * `application/vnd.recurly.latest`
-    * `application/vnd.recurly.latest+json`
-
-    ### Deprecation
-    Responses for a deprecated version request will return two headers:
-    ```
-    Recurly-Deprecated: TRUE
-    Recurly-Sunset-Date: 2017-06-01T00:00:00+00:00
-    ```
-    The sunset date is an ISO-8601 formatted date time after which the version
-    will no longer be accessible.
-
-    ### Unsupported Versions
-    A request for an unsupported version will return a status code of 406 and
-    the body will include a list of supported versions:
-    ```
-    {
-      "error": {
-        "type": "invalid_api_version",
-        "message": "That accept header isn't in the format we use to specify an API version. Try one of these instead:",
-        "acceptable_accept_headers": [
-          "application/vnd.recurly.v2016-03-01",
-          "application/vnd.recurly.v2016-04-27",
-          "application/vnd.recurly.v2016-07-27",
-          "application/vnd.recurly.v2016-12-15",
-          "application/vnd.recurly.v2017-01-12",
-          "application/vnd.recurly.v2017-09-30",
-          "application/vnd.recurly.v2018-01-24",
-          "application/vnd.recurly.v2018-05-10",
-          "application/vnd.recurly.v2018-06-06",
-          "application/vnd.recurly.v2018-08-09",
-          "application/vnd.recurly.v2019-10-10",
-          "application/vnd.recurly.v2021-02-25"
-        ]
-      }
-    }
-    ```
-
-    ## Error Messages
-    Error messages sent via the Recurly API are generally directed at
-    developers and those who are familiar with API technology. When using the
-    API and passing error messages to target systems, be mindful that
-    these messages may not make sense in the context of the target system.
-    Please consider changing these messages in the target system to be better
-    suited to the audience of the system.
-
-    Please see [transaction error codes](https://recurly.com/developers/pages/api-transaction-errors.html) for more details.
-
-    ## Pagination
-    ### Response Schema
-    Every GET listing endpoint returns a response with the same schema:
-
-    ```
-    {
-      "object":   "list",         // Always "list"
-      "has_more": true,           // false if this is the last page of data
-      "next":     "https://...",  // A URL pointing to the next page of data
-      "data":     []              // The data for this page as an array
-    }
-    ```
-
-    To page through every record, your code should continually call the URL
-    at `next` until `has_more` is `false`.
-
-    ### Query Parameters
-    Most GET listing endpoints take query parameters that allow filtering
-    and sorting the results. Some endpoints have additional parameters, which are
-    documented on the respective endpoints, but most support the
-    following parameters:
-
-    * `ids`: A comma separated list of ids to match.
-    * `limit`: The number of records to return per page.
-    * `order`: The sort order of records.
-    * `sort`: The date field to use in sorting.
-    * `begin_time`: The start datetime to filter (ISO 8601).
-    * `end_time`: The end datetime to filter (ISO 8601).
-
-    ### Counting with HEAD
-    Every GET listing endpoint also supports the HEAD HTTP method. Making a
-    head request to the endpoint results in an empty body and an additional
-    `Recurly-Total-Records` header. This is a count of the total number of records
-    that the endpoint will return, taking into account the current filtering query
-    parameters.
-
-    ## Limits
-    In order to provide a fast response time to all our customers, we may rate
-    limit excessive requests. By default, new Recurly sites have the following
-    API rate limits:
-
-    * Sandbox sites: 400 requests/min. All requests count towards the rate limit.
-    * Production sites: 1,000 requests/min. Only GET requests count towards the rate limit.
-
-    Once your site moves into production mode, Recurly will only rate limit
-    GET requests. New subscriptions, account modifications, and other requests
-    using POST, PUT, or DELETE methods will not count against your rate limit.
-
-    The rate limit is calculated over a sliding 5 minute window. This means a
-    production site could make 4,000 requests within one minute and not hit
-    the rate limit so long as the site made less than 1,000 requests during
-    the prior 4 minutes.
-
-    If an API request exceeds the rate limit, the API will return a
-    `429 Too Many Requests` HTTP status. If your business needs a higher
-    limit, please contact support.
-
-    The rate limit applied to your client can be determined with the
-    `X-RateLimit-Limit` header, and the number of remaining requests is sent
-    in the `X-RateLimit-Remaining` header. Finally, the `X-RateLimit-Reset`
-    header contains an integer value representing the time, measured in
-    seconds since the UNIX Epoch, at which the request count will be reset.
-
-    ## Idempotent Requests
-
-    Recurly supports idempotent requests via the `Idempotency-Key` header for
-    `POST`, `PUT`, `PATCH`, and `DELETE` requests. This allows API clients to
-    safely retry these requests without risk of duplicate operations.
-
-    When you send a request with an `Idempotency-Key` header, Recurly stores the
-    response for **1 hour**. If you send an identical request (same key, method,
-    path, and API key) within that window, Recurly replays the original response
-    rather than processing a new one. The replay response includes an
-    `Idempotency-Prior: true` header.
-
-    If a request with the same key is **already in flight** when a second arrives,
-    the server returns `409 Conflict` with `Recurly-Should-Retry: true` and a
-    `Retry-After` header indicating how long to wait in seconds before retrying.
-
-    > **Note:** `429 Too Many Requests` responses are intentionally **not** cached.
-    > You may retry freely once your rate limit resets without risk of unintended
-    > replay behavior.
-
-    Keys must be **255 characters or fewer**. Keys exceeding this limit will
-    receive a `400 Bad Request` response. We recommend using a UUID v4 as your
-    key to guarantee uniqueness.
-
-    > **SDK support:** Native `Idempotency-Key` management (automatic key
-    > generation, retry handling, and replay detection) is currently supported only
-    > in the **Ruby SDK**. When using other SDKs or raw HTTP clients, you must
-    > supply and manage the `Idempotency-Key` header yourself.
-
-    ## Change Log
-
-    A list of changes for this version can be found [in the changelog](https://recurly.com/developers/api/changelog.html#v2021-02-25---current-ga-version).
+  description: Manage Recurly accounts, plans, subscriptions, invoices, coupons and transactions through the Recurly V3 REST API (v2021-02-25).
   version: v2021-02-25
 security:
 - api_key: []
@@ -9717,7 +9508,8 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Error"
         '422':
-          description: Invalid request parameters.
+          description: Invalid request parameters. Check that redeem_by_interval_unit
+            and redeem_by_interval_amount are consistent with the coupon type.
           content:
             application/json:
               schema:
@@ -10292,7 +10084,8 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Error"
         '422':
-          description: Invalid request parameters
+          description: Invalid request parameters. Check that redeem_by_interval_unit
+            and redeem_by_interval_amount are consistent with the coupon type.
           content:
             application/json:
               schema:
@@ -29257,7 +29050,6 @@ components:
             account.
     InvoiceAddress:
       allOf:
-      - "$ref": "#/components/schemas/Address"
       - "$ref": "#/components/schemas/AddressWithName"
       type: object
       properties:
@@ -29680,7 +29472,7 @@ components:
           title: Accounting code
           description: Accounting code for invoice line items for this add-on. If
             no value is provided, it defaults to add-on's code.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 20
     AddOn:
       type: object
@@ -29763,7 +29555,7 @@ components:
           title: Accounting code
           description: Accounting code for invoice line items for this add-on. If
             no value is provided, it defaults to add-on's code.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 20
         revenue_schedule_type:
           title: Revenue schedule type
@@ -29888,7 +29680,7 @@ components:
           description: Unique code to identify an item. Available when the `Credit
             Invoices` feature is enabled. If `item_id` and `item_code` are both present,
             `item_id` will be used.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 50
         item_id:
           type: string
@@ -29975,7 +29767,7 @@ components:
           description: Accounting code for invoice line items for this add-on. If
             no value is provided, it defaults to add-on's code. If `item_code`/`item_id`
             is part of the request then `accounting_code` must be absent.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 20
         revenue_schedule_type:
           title: Revenue schedule type
@@ -30136,7 +29928,7 @@ components:
           description: Accounting code for invoice line items for this add-on. If
             no value is provided, it defaults to add-on's code. If an `Item` is associated
             to the `AddOn` then `accounting code` must be absent.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 20
         liability_gl_account_id:
           type: string
@@ -31283,7 +31075,7 @@ components:
           title: Field name
           description: Fields must be created in the UI before values can be assigned
             to them.
-          pattern: "/^[a-z0-9_-]+$/i"
+          pattern: "^[a-zA-Z0-9_-]+$"
           maxLength: 50
         value:
           type: string
@@ -31344,7 +31136,7 @@ components:
           title: Name
           description: Used by the API to identify the field or reading and writing.
             The name can only be used once per Recurly object type.
-          pattern: "/^[a-z0-9_-]+$/i"
+          pattern: "^[a-zA-Z0-9_-]+$"
           maxLength: 50
         user_access:
           title: User access
@@ -31367,7 +31159,7 @@ components:
           title: Tooltip description
           description: Displayed as a tooltip when editing the field in the Recurly
             admin UI.
-          pattern: "/^[a-z0-9_-]+$/i"
+          pattern: "^[a-zA-Z0-9_-]+$"
           maxLength: 255
         created_at:
           type: string
@@ -31407,7 +31199,7 @@ components:
         Unique code to identify the ledger account. Each code must start
         with a letter or number. The following special characters are
         allowed: `-_.,:`
-      pattern: "/^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$/"
+      pattern: "^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$"
       maxLength: 255
     GeneralLedgerAccountDescription:
       type: string
@@ -31438,7 +31230,7 @@ components:
             Unique code to identify the ledger account. Each code must start
             with a letter or number. The following special characters are
             allowed: `-_.,:`
-          pattern: "/^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$/"
+          pattern: "^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$"
           maxLength: 255
         description:
           type: string
@@ -31485,7 +31277,7 @@ components:
             Unique code to identify the ledger account. Each code must start
             with a letter or number. The following special characters are
             allowed: `-_.,:`
-          pattern: "/^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$/"
+          pattern: "^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$"
           maxLength: 255
         description:
           type: string
@@ -31505,7 +31297,7 @@ components:
             Unique code to identify the ledger account. Each code must start
             with a letter or number. The following special characters are
             allowed: `-_.,:`
-          pattern: "/^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$/"
+          pattern: "^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$"
           maxLength: 255
         description:
           type: string
@@ -31581,7 +31373,7 @@ components:
           type: string
           title: Item code
           description: Unique code to identify the item.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 50
         state:
           title: State
@@ -31615,7 +31407,7 @@ components:
           type: string
           title: Item code
           description: Unique code to identify the item.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 50
         state:
           title: State
@@ -31642,7 +31434,7 @@ components:
           type: string
           title: Item accounting code
           description: Accounting code for invoice line items.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 20
         revenue_schedule_type:
           title: Revenue schedule type
@@ -31741,7 +31533,7 @@ components:
           type: string
           title: Item code
           description: Unique code to identify the item.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 50
         name:
           type: string
@@ -31763,7 +31555,7 @@ components:
           type: string
           title: Item accounting code
           description: Accounting code for invoice line items.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 20
         revenue_schedule_type:
           title: Revenue schedule type
@@ -31850,7 +31642,7 @@ components:
           type: string
           title: Item code
           description: Unique code to identify the item.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 50
         name:
           type: string
@@ -31872,7 +31664,7 @@ components:
           type: string
           title: Item accounting code
           description: Accounting code for invoice line items.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 20
         revenue_schedule_type:
           title: Revenue schedule type
@@ -32560,7 +32352,7 @@ components:
           type: string
           title: Display name
           description: Display name for the measured unit.
-          pattern: "/^[\\w ]+$/"
+          pattern: "^[\\w ]+$"
           maxLength: 50
         description:
           type: string
@@ -32581,7 +32373,7 @@ components:
           type: string
           title: Display name
           description: Display name for the measured unit.
-          pattern: "/^[\\w ]+$/"
+          pattern: "^[\\w ]+$"
           maxLength: 50
         description:
           type: string
@@ -32614,7 +32406,7 @@ components:
           title: Item Code
           description: Unique code to identify an item. Available when the Credit
             Invoices feature is enabled.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 50
         item_id:
           type: string
@@ -32806,7 +32598,7 @@ components:
             Unique code to identify the ledger account. Each code must start
             with a letter or number. The following special characters are
             allowed: `-_.,:`
-          pattern: "/^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$/"
+          pattern: "^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$"
           maxLength: 255
         revenue_gl_account_code:
           type: string
@@ -32815,7 +32607,7 @@ components:
             Unique code to identify the ledger account. Each code must start
             with a letter or number. The following special characters are
             allowed: `-_.,:`
-          pattern: "/^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$/"
+          pattern: "^[A-Za-z0-9](( *)?[\\-A-Za-z0-9_.,:])*$"
           maxLength: 255
         performance_obligation_id:
           type: string
@@ -33033,7 +32825,7 @@ components:
           title: Item Code
           description: Unique code to identify an item. Available when the Credit
             Invoices feature is enabled.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 50
         item_id:
           type: string
@@ -33063,7 +32855,7 @@ components:
           title: Accounting Code
           description: Accounting Code for the `LineItem`. If `item_code`/`item_id`
             is part of the request then `accounting_code` must be absent.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 20
         liability_gl_account_id:
           type: string
@@ -33199,7 +32991,7 @@ components:
       title: Plan code
       description: Unique code to identify the plan. This is used in Hosted Payment
         Page URLs and in the invoice exports.
-      pattern: "/^[a-z0-9_+-]+$/"
+      pattern: "^[a-z0-9_+-]+$"
       maxLength: 50
     PlanName:
       type: string
@@ -33243,7 +33035,7 @@ components:
           title: Plan accounting code
           description: Accounting code for invoice line items for the plan. If no
             value is provided, it defaults to plan's code.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 20
         revenue_schedule_type:
           title: Revenue schedule type
@@ -33259,7 +33051,7 @@ components:
           title: Setup fee accounting code
           description: Accounting code for invoice line items for the plan's setup
             fee. If no value is provided, it defaults to plan's accounting code.
-          pattern: "/^[a-z0-9_+-]+$/"
+          pattern: "^[a-z0-9_+-]+$"
           maxLength: 20
         setup_fee_revenue_schedule_type:
           title: Setup fee revenue schedule type
@@ -33687,13 +33479,13 @@ components:
       type: string
       description: The price segment code, e.g. `my-price-segment`.
       maxLength: 50
-      pattern: "/^[a-z0-9_+-]+$/"
+      pattern: "^[a-z0-9_+-]+$"
     PriceSegmentIdOrCode:
       type: string
       description: The price segment ID or code. For ID no prefix is used e.g. `e28zov4fw0v2`.
         For requests, the code can also be used. Use prefix `code-`, e.g. `code-gold`.
       maxLength: 55
-      pattern: "/^[a-z0-9_+-]+$/"
+      pattern: "^[a-z0-9_+-]+$"
     Tier:
       type: object
       properties:
@@ -34104,7 +33896,7 @@ components:
           type: string
           title: Code
           description: The internal name used identify the shipping method.
-          pattern: "/^[a-z0-9_+-]+$/i"
+          pattern: "^[a-zA-Z0-9_+-]+$"
           maxLength: 50
         name:
           type: string
@@ -34166,7 +33958,7 @@ components:
           type: string
           title: Code
           description: The internal name used identify the shipping method.
-          pattern: "/^[a-z0-9_+-]+$/i"
+          pattern: "^[a-zA-Z0-9_+-]+$"
           maxLength: 50
         name:
           type: string
@@ -36520,9 +36312,9 @@ components:
           - type: object
             properties:
               initiator:
-                "$ref": "#/components/schemas/Transaction/properties/initiator"
+                "$ref": "#/components/schemas/TransactionInitiatorEnum"
               merchant_reason_code:
-                "$ref": "#/components/schemas/Transaction/properties/merchant_reason_code"
+                "$ref": "#/components/schemas/TransactionMerchantReasonCodeEnum"
               skip_gateway_fraud:
                 type: boolean
                 title: Skip Gateway Fraud

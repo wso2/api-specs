@@ -1,4 +1,4 @@
-openapi: 3.1.0
+openapi: 3.0.3
 info:
   title: 'Listen API: Podcast Search, Directory, and Insights API'
   description: |
@@ -12,13 +12,15 @@ info:
 servers:
   - url: https://listen-api.listennotes.com/api/v2
     description: API Production Server
+security:
+  - ListenApiKey: []
 tags:
   - name: Search API
     description: Endpoints to search podcasts
   - name: Directory API
     description: Endpoints to fetch podcasts data
   - name: Playlist API
-    description: Endpoints to fetch Listen Later playlists data
+    description: Endpoints to fetch and manage Listen Later playlists
   - name: Podcaster API
     description: Endpoints to improve the podcast database
   - name: Insights API
@@ -37,7 +39,6 @@ paths:
         The ENTERPRISE plan allows to see up to 10,000 search results (or `offset` < 10000) per query.
       operationId: search
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - $ref: '#/components/parameters/queryParam'
         - name: sort_by_date
           in: query
@@ -327,7 +328,6 @@ paths:
       description: Suggest search terms, podcast genres, and podcasts.
       operationId: typeahead
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - $ref: '#/components/parameters/queryParam'
         - name: show_podcasts
           in: query
@@ -409,7 +409,6 @@ paths:
         this endpoint focuses solely on episode titles for enhanced accuracy and performance.
       operationId: searchEpisodeTitles
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: q
           in: query
           description: |
@@ -503,8 +502,6 @@ paths:
       summary: Fetch trending search terms
       description: Fetch up to 10 most recent trending search terms on the Listen Notes platform.
       operationId: getTrendingSearches
-      parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
       responses:
         '200':
           description: OK
@@ -537,7 +534,6 @@ paths:
       description: Suggest related search terms. The results are more comprehensive than from `GET /typeahead`. This endpoint is available only in the PRO/ENTERPRISE plan.
       operationId: getRelatedSearches
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: q
           in: query
           description: |
@@ -580,7 +576,6 @@ paths:
       description: Suggest a list of words that correct the spelling errors of a search term. This endpoint is available only in the PRO/ENTERPRISE plan.
       operationId: spellcheck
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: q
           in: query
           description: |
@@ -629,7 +624,6 @@ paths:
         This endpoint returns same data as https://www.listennotes.com/best-podcasts/
       operationId: getBestPodcasts
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - $ref: '#/components/parameters/genreIdParam'
         - name: page
           in: query
@@ -733,7 +727,6 @@ paths:
         During pagination with **next_episode_pub_date**, an empty **episodes** array in the response signals that no more episodes are available.
       operationId: getPodcastById
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: id
           in: path
           description: Podcast id. You can get podcast id from using other endpoints, e.g., `GET /search`, `GET /best_podcasts`...
@@ -807,7 +800,6 @@ paths:
         Podcast hosting services can use this endpoint to streamline the process of podcast deletion on behave of their users (podcasters). We will review the deletion request within 12 hours. If the podcast is already deleted, the "status" field in the response will be "deleted". Otherwise, the status field will be "in review". If you want to get a notification once the podcast is deleted, you can configure a webhook url in the dashboard: listennotes.com/api/dashboard/#webhooks
       operationId: deletePodcastById
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: id
           in: path
           description: Podcast id. You can get podcast id from using other endpoints, e.g., `GET /search`, `GET /best_podcasts`...
@@ -842,6 +834,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeletePodcastResponse'
+              example:
+                status: in review
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -858,7 +852,6 @@ paths:
       description: Fetch detailed meta data for a specific episode.
       operationId: getEpisodeById
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: id
           in: path
           description: id for a specific episode. You can get episode id from using other endpoints, e.g., `GET /search`...
@@ -910,14 +903,13 @@ paths:
       description: |
         Batch fetch basic meta data for up to 10 episodes. This endpoint could be used to implement custom playlists for individual episodes. For detailed meta data of an individual episode, you need to use `GET /episodes/{id}`. This endpoint is available only in the PRO/ENTERPRISE plan.
       operationId: getEpisodesInBatch
-      parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
       requestBody:
         content:
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/GetEpisodesInBatchForm'
         required: true
+        description: Episode IDs to fetch in a batch, with optional ranking and show notes options
       responses:
         '200':
           description: OK
@@ -951,14 +943,13 @@ paths:
         allowing users to import a bunch of podcasts via rss urls.
         For detailed meta data (including episodes) of an individual podcast, you need to use `GET /podcasts/{id}`. This endpoint is available only in the PRO/ENTERPRISE plan.
       operationId: getPodcastsInBatch
-      parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
       requestBody:
         content:
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/GetPodcastsInBatchForm'
         required: false
+        description: Podcast IDs or RSS feeds to fetch in a batch, with optional episode options
       responses:
         '200':
           description: OK
@@ -997,7 +988,6 @@ paths:
         This endpoint returns same data as https://www.listennotes.com/curated-podcasts/
       operationId: getCuratedPodcastById
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: id
           in: path
           description: |
@@ -1044,7 +1034,6 @@ paths:
         You may want to cache the list of genres on the client side.
       operationId: getGenres
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: top_level_only
           in: query
           description: |
@@ -1089,8 +1078,6 @@ paths:
       description: |
         It returns a dictionary of country codes (e.g., us, gb...) & country names (United States, United Kingdom...). The country code is used in the query parameter **region** of `GET /best_podcasts`.
       operationId: getRegions
-      parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
       responses:
         '200':
           description: OK
@@ -1121,8 +1108,6 @@ paths:
       description: |
         Get a list of languages that are supported in Listen Notes database. You can use the language string as query parameter in `GET /search`.
       operationId: getLanguages
-      parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
       responses:
         '200':
           description: OK
@@ -1152,8 +1137,6 @@ paths:
       summary: Fetch a random podcast episode
       description: Recently published episodes are more likely to be fetched. Good luck!
       operationId: justListen
-      parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
       responses:
         '200':
           description: OK
@@ -1185,7 +1168,6 @@ paths:
         A bunch of curated lists from online media. For each list, you'll get basic info of up to 5 podcasts. To get detailed meta data of all podcasts in a specific list, you need to use `GET /curated_podcasts/{id}`. We add new curated lists to the database on a daily basis.
       operationId: getCuratedPodcasts
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: page
           in: query
           description: Page number of curated lists.
@@ -1232,7 +1214,6 @@ paths:
       description: Fetch up to 8 podcast recommendations based on the given podcast id.
       operationId: getPodcastRecommendations
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: id
           in: path
           description: Podcast id.
@@ -1275,7 +1256,6 @@ paths:
       description: Fetch up to 8 episode recommendations based on the given episode id.
       operationId: getEpisodeRecommendations
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: id
           in: path
           description: Episode id.
@@ -1318,14 +1298,13 @@ paths:
       description: |
         Podcast hosting services can use this endpoint to help your users directly submit a new podcast to Listen Notes database. If the podcast doesn't exist in the database, "status" in the response will be "in review", and we'll review it within 12 hours. If the podcast exists, "status" in the response will be "found". If this submission is rejected, "status" in the response will be "rejected". You can use `POST /podcasts` to check if multiple podcasts exist in the database. If you want to get a notification once the podcast is accepted, you can either specify the "email" parameter or configure a webhook url in the dashboard: listennotes.com/api/dashboard/#webhooks
       operationId: submitPodcast
-      parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
       requestBody:
         content:
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/SubmitPodcastForm'
         required: true
+        description: RSS feed URL and optional email of the podcast to submit
       responses:
         '200':
           description: OK
@@ -1342,6 +1321,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SubmitPodcastResponse'
+              example:
+                status: in review
+                podcast: {}
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1361,7 +1343,6 @@ paths:
         This endpoint is available only in the PRO/ENTERPRISE plan.
       operationId: refreshRss
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: id
           in: path
           description: Podcast id. You can get podcast id from using other endpoints, e.g., `GET /search`, `GET /best_podcasts`...
@@ -1387,6 +1368,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RefreshRssResponse'
+              example:
+                status: refreshing
+                last_refreshed_at_ms: 1595567004958
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -1396,22 +1380,232 @@ paths:
         5XX:
           $ref: '#/components/responses/ServerError'
   /playlists/{id}:
+    delete:
+      tags:
+        - Playlist API
+      summary: Delete a playlist.
+      description: |-
+        Permanently delete a playlist, including all episode and podcast references saved in this specific playlist and their notes. The actual episodes and podcasts remain in the Listen Notes podcast database.
+
+        **Warning: Deletion cannot be undone. Once deleted, the playlist is gone, regardless of how many episodes or podcasts it contains. You, the developer, are responsible for adding a confirmation step in your app's UI before calling this endpoint to prevent accidental deletion.**
+
+        Only playlists owned by your admin API account can be modified; contributor membership does not grant write access.
+      operationId: deletePlaylist
+      x-code-samples:
+        - lang: Shell
+          source: |
+            curl -X DELETE 'https://listen-api.listennotes.com/api/v2/playlists/m1pe7z60bsw/' \
+              -H "X-ListenAPI-Key: $LISTEN_API_KEY"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 11-character playlist ID returned by the playlist endpoints.
+          schema:
+            type: string
+            minLength: 11
+            maxLength: 11
+            example: m1pe7z60bsw
+      responses:
+        '200':
+          description: The playlist and its saved items and notes have been deleted.
+          headers:
+            X-ListenAPI-FreeQuota:
+              $ref: '#/components/headers/X-ListenAPI-FreeQuota'
+            X-ListenAPI-Usage:
+              $ref: '#/components/headers/X-ListenAPI-Usage'
+            X-listenAPI-Latency-Seconds:
+              $ref: '#/components/headers/X-listenAPI-Latency-Seconds'
+            X-ListenAPI-NextBillingDate:
+              $ref: '#/components/headers/X-ListenAPI-NextBillingDate'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - deleted
+                properties:
+                  id:
+                    type: string
+                    minLength: 11
+                    maxLength: 11
+                  deleted:
+                    type: boolean
+                    enum:
+                      - true
+              example:
+                id: m1pe7z60bsw
+                deleted: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The playlist is not owned by the admin API account.
+        '404':
+          description: Playlist not found or already deleted.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        5XX:
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+        - Playlist API
+      summary: Update playlist metadata.
+      description: |-
+        Update any subset of name, description, visibility, and type. Omitted fields remain unchanged; at least one field is required. Switching to private rotates the playlist RSS secret. Type selects the saved default view (episode_list or podcast_list) and the returned listennotes_url; changing it preserves all existing episodes and podcasts.
+
+        Only playlists owned by your admin API account can be modified; contributor membership does not grant write access.
+      operationId: updatePlaylist
+      x-code-samples:
+        - lang: Shell
+          source: |
+            curl -X PUT 'https://listen-api.listennotes.com/api/v2/playlists/m1pe7z60bsw' \
+              -H "X-ListenAPI-Key: $LISTEN_API_KEY" \
+              -H 'Content-Type: application/json' \
+              -d '{"description":"Podcasts to revisit","visibility":"private","type":"podcast_list"}'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 11-character playlist ID returned by the playlist endpoints.
+          schema:
+            type: string
+            minLength: 11
+            maxLength: 11
+            example: m1pe7z60bsw
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-ListenAPI-FreeQuota:
+              $ref: '#/components/headers/X-ListenAPI-FreeQuota'
+            X-ListenAPI-Usage:
+              $ref: '#/components/headers/X-ListenAPI-Usage'
+            X-listenAPI-Latency-Seconds:
+              $ref: '#/components/headers/X-listenAPI-Latency-Seconds'
+            X-ListenAPI-NextBillingDate:
+              $ref: '#/components/headers/X-ListenAPI-NextBillingDate'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaylistSummary'
+              example:
+                id: m1pe7z60bsw
+                name: My favorite podcasts
+                description: Podcasts and episodes to revisit.
+                image: https://cdn-images-1.listennotes.com/listen-notes-podcast-search-engine.png
+                thumbnail: https://cdn-images-1.listennotes.com/listen-notes-podcast-search-engine.png
+                visibility: public
+                type: podcast_list
+                episode_count: 0
+                podcast_count: 0
+                total_audio_length_sec: 0
+                listennotes_url: https://www.listennotes.com/playlists/my-favorite-podcasts-m1pe7z60bsw/podcasts/
+        '400':
+          description: Invalid body, unsupported fields, invalid values, or missing required fields.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The playlist is not owned by the API admin.
+        '404':
+          description: Playlist, playlist item, or podcast/episode not found. Item IDs must belong to the specified playlist.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        5XX:
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 4096
+                  description: Nonblank playlist name. Leading/trailing whitespace is trimmed; rss is reserved (case insensitive).
+                  example: My favorite podcasts
+                description:
+                  type: string
+                  minLength: 0
+                  maxLength: 4096
+                  description: Playlist description. An empty string clears it.
+                  example: Podcasts and episodes to revisit.
+                visibility:
+                  type: string
+                  enum:
+                    - public
+                    - unlisted
+                    - private
+                  description: Who can view the playlist. Creation defaults to public.
+                  example: public
+                type:
+                  type: string
+                  enum:
+                    - episode_list
+                    - podcast_list
+                  description: The saved default view. Changing it preserves all episodes and podcasts in the playlist.
+                  example: podcast_list
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 4096
+                  description: Nonblank playlist name. Leading/trailing whitespace is trimmed; rss is reserved (case insensitive).
+                  example: My favorite podcasts
+                description:
+                  type: string
+                  minLength: 0
+                  maxLength: 4096
+                  description: Playlist description. An empty string clears it.
+                  example: Podcasts and episodes to revisit.
+                visibility:
+                  type: string
+                  enum:
+                    - public
+                    - unlisted
+                    - private
+                  description: Who can view the playlist. Creation defaults to public.
+                  example: public
+                type:
+                  type: string
+                  enum:
+                    - episode_list
+                    - podcast_list
+                  description: The saved default view. Changing it preserves all episodes and podcasts in the playlist.
+                  example: podcast_list
+        description: Updated playlist title, description, visibility and notes settings
     get:
       tags:
         - Playlist API
       summary: Fetch a playlist's info and items (i.e., episodes or podcasts).
       description: |
-        A playlist can be an episode list (i.e., all items are episodes) or a podcast list (i.e., all items are podcasts),
-        which is essentially the same as those created via listennotes.com/listen/.
-        This endpoint fetches a list of items (i.e., episodes or podcasts) in the playlist.
+        A playlist can contain both episodes and podcasts, shown in separate views,
+        just like playlists created via listennotes.com/listen/.
+        This endpoint fetches items from the saved default view unless **type** is specified.
+        The response type and listennotes_url describe the selected view.
         You can use the **last_pub_date_ms** parameter to do pagination and fetch more items.
         A playlist can be **public** (discoverable on ListenNotes.com),
         **unlisted** (accessible to anyone who knows the playlist id),
-        or **private** (accessible to its owner).
-        You can fetch all playlists created by you, and **public** / **unlisted** playlists created by others.
+        or **private** (accessible when the API admin has active playlist membership).
+        Public and unlisted playlists can also be fetched by ID regardless of their owner.
       operationId: getPlaylistById
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: id
           in: path
           description: |
@@ -1427,12 +1621,12 @@ paths:
         - name: type
           in: query
           description: |
-            The type of this playlist, which should be either **episode_list** or **podcast_list**.
+            Select **episode_list** or **podcast_list** to fetch that view.
+            If omitted, use the playlist's saved default type. This query parameter does not change the saved default.
           required: false
           schema:
             type: string
             example: episode_list
-            default: episode_list
             enum:
               - episode_list
               - podcast_list
@@ -1494,16 +1688,154 @@ paths:
         5XX:
           $ref: '#/components/responses/ServerError'
   /playlists:
+    post:
+      tags:
+        - Playlist API
+      summary: Create a playlist.
+      description: |-
+        Create an empty playlist owned by the API admin. Name is required; description defaults to an empty string, visibility defaults to public, and type defaults to episode_list. Set type to podcast_list to make podcasts the default view. The response includes the saved type and its listennotes_url.
+
+        Only playlists owned by your admin API account can be modified; contributor membership does not grant write access.
+      operationId: createPlaylist
+      x-code-samples:
+        - lang: Shell
+          source: |
+            curl -X POST 'https://listen-api.listennotes.com/api/v2/playlists' \
+              -H "X-ListenAPI-Key: $LISTEN_API_KEY" \
+              --data-urlencode 'name=My favorite podcasts' \
+              --data-urlencode 'visibility=public' \
+              --data-urlencode 'type=episode_list'
+      responses:
+        '201':
+          description: Created
+          headers:
+            X-ListenAPI-FreeQuota:
+              $ref: '#/components/headers/X-ListenAPI-FreeQuota'
+            X-ListenAPI-Usage:
+              $ref: '#/components/headers/X-ListenAPI-Usage'
+            X-listenAPI-Latency-Seconds:
+              $ref: '#/components/headers/X-listenAPI-Latency-Seconds'
+            X-ListenAPI-NextBillingDate:
+              $ref: '#/components/headers/X-ListenAPI-NextBillingDate'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaylistSummary'
+              example:
+                id: m1pe7z60bsw
+                name: My favorite podcasts
+                description: Podcasts and episodes to revisit.
+                image: https://cdn-images-1.listennotes.com/listen-notes-podcast-search-engine.png
+                thumbnail: https://cdn-images-1.listennotes.com/listen-notes-podcast-search-engine.png
+                visibility: public
+                type: episode_list
+                episode_count: 0
+                podcast_count: 0
+                total_audio_length_sec: 0
+                listennotes_url: https://www.listennotes.com/playlists/my-favorite-podcasts-m1pe7z60bsw/episodes/
+        '400':
+          description: Invalid body, unsupported fields, invalid values, or missing required fields.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The playlist is not owned by the API admin.
+        '404':
+          description: Playlist, playlist item, or podcast/episode not found. Item IDs must belong to the specified playlist.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        5XX:
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 4096
+                  description: Nonblank playlist name. Leading/trailing whitespace is trimmed; rss is reserved (case insensitive).
+                  example: My favorite podcasts
+                description:
+                  type: string
+                  minLength: 0
+                  maxLength: 4096
+                  description: Playlist description. An empty string clears it.
+                  example: Podcasts and episodes to revisit.
+                visibility:
+                  type: string
+                  enum:
+                    - public
+                    - unlisted
+                    - private
+                  description: Who can view the playlist. Creation defaults to public.
+                  example: public
+                type:
+                  type: string
+                  enum:
+                    - episode_list
+                    - podcast_list
+                  description: The saved default view. Changing it preserves all episodes and podcasts in the playlist.
+                  example: episode_list
+                  default: episode_list
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 4096
+                  description: Nonblank playlist name. Leading/trailing whitespace is trimmed; rss is reserved (case insensitive).
+                  example: My favorite podcasts
+                description:
+                  type: string
+                  minLength: 0
+                  maxLength: 4096
+                  description: Playlist description. An empty string clears it.
+                  example: Podcasts and episodes to revisit.
+                visibility:
+                  type: string
+                  enum:
+                    - public
+                    - unlisted
+                    - private
+                  description: Who can view the playlist. Creation defaults to public.
+                  example: public
+                type:
+                  type: string
+                  enum:
+                    - episode_list
+                    - podcast_list
+                  description: The saved default view. Changing it preserves all episodes and podcasts in the playlist.
+                  example: episode_list
+                  default: episode_list
+        description: "Playlist details: title, type, visibility and description"
     get:
       tags:
         - Playlist API
       summary: Fetch a list of your playlists.
       description: |
-        This endpoint returns same data as listennotes.com/listen under your account.
+        This endpoint lists playlists with an active membership for the API admin, including playlists they created or joined.
+        Each playlist includes its saved default **type** and a **listennotes_url** for that view.
         You can use the **page** parameter to do pagination and fetch more playlists.
       operationId: getPlaylists
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: sort
           in: query
           description: |
@@ -1555,6 +1887,334 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         5XX:
           $ref: '#/components/responses/ServerError'
+  /playlists/{id}/items:
+    post:
+      tags:
+        - Playlist API
+      summary: Add an episode or podcast to a playlist.
+      description: 'Provide exactly one non-empty episode_id or podcast_id; an empty unused ID field is ignored. Invalid ID formats return 400 and identify the field. A missing episode or podcast returns 404 with an error such as "Episode not found: {episode_id}." or "Podcast not found: {podcast_id}.". Existing active items are reused (200); new or restored items return 201. Omitted notes preserve existing notes, including when restoring a deleted item; supplied notes replace them.'
+      operationId: addPlaylistItem
+      x-code-samples:
+        - lang: Shell
+          source: |
+            curl -X POST 'https://listen-api.listennotes.com/api/v2/playlists/m1pe7z60bsw/items' \
+              -H "X-ListenAPI-Key: $LISTEN_API_KEY" \
+              --data-urlencode 'episode_id=e53e6992a5b7492f9ea6fcd85d9ad95f' \
+              --data-urlencode 'notes=Worth a listen.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 11-character playlist ID returned by the playlist endpoints.
+          schema:
+            type: string
+            minLength: 11
+            maxLength: 11
+            example: m1pe7z60bsw
+      responses:
+        '200':
+          description: Already present
+          headers:
+            X-ListenAPI-FreeQuota:
+              $ref: '#/components/headers/X-ListenAPI-FreeQuota'
+            X-ListenAPI-Usage:
+              $ref: '#/components/headers/X-ListenAPI-Usage'
+            X-listenAPI-Latency-Seconds:
+              $ref: '#/components/headers/X-listenAPI-Latency-Seconds'
+            X-ListenAPI-NextBillingDate:
+              $ref: '#/components/headers/X-ListenAPI-NextBillingDate'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaylistItem'
+              example:
+                id: 23
+                type: episode
+                notes: Worth a listen.
+                added_at_ms: 1595567004958
+                data:
+                  id: e53e6992a5b7492f9ea6fcd85d9ad95f
+                  title: An episode worth revisiting
+                  audio: https://example.com/episode.mp3
+                  audio_length_sec: 1200
+                  pub_date_ms: 1595500000000
+        '201':
+          description: Added or restored
+          headers:
+            X-ListenAPI-FreeQuota:
+              $ref: '#/components/headers/X-ListenAPI-FreeQuota'
+            X-ListenAPI-Usage:
+              $ref: '#/components/headers/X-ListenAPI-Usage'
+            X-listenAPI-Latency-Seconds:
+              $ref: '#/components/headers/X-listenAPI-Latency-Seconds'
+            X-ListenAPI-NextBillingDate:
+              $ref: '#/components/headers/X-ListenAPI-NextBillingDate'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaylistItem'
+              example:
+                id: 23
+                type: episode
+                notes: Worth a listen.
+                added_at_ms: 1595567004958
+                data:
+                  id: e53e6992a5b7492f9ea6fcd85d9ad95f
+                  title: An episode worth revisiting
+                  audio: https://example.com/episode.mp3
+                  audio_length_sec: 1200
+                  pub_date_ms: 1595500000000
+        '400':
+          description: Invalid body, unsupported fields, invalid values, or missing required fields.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The playlist is not owned by the API admin.
+        '404':
+          description: Playlist, playlist item, or podcast/episode not found. Item IDs must belong to the specified playlist.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        5XX:
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                episode_id:
+                  type: string
+                  pattern: ^([0-9a-fA-F]{32})?$
+                  description: Episode UUID. Supply this or podcast_id. An empty unused field is ignored.
+                  example: e53e6992a5b7492f9ea6fcd85d9ad95f
+                podcast_id:
+                  type: string
+                  pattern: ^([0-9a-fA-F]{32})?$
+                  description: Podcast UUID. Supply this or episode_id. An empty unused field is ignored.
+                notes:
+                  type: string
+                  minLength: 0
+                  maxLength: 1024
+                  description: Plain-text notes. An empty string clears existing notes.
+                  example: Worth a listen.
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                episode_id:
+                  type: string
+                  pattern: ^([0-9a-fA-F]{32})?$
+                  description: Episode UUID. Supply this or podcast_id. An empty unused field is ignored.
+                  example: e53e6992a5b7492f9ea6fcd85d9ad95f
+                podcast_id:
+                  type: string
+                  pattern: ^([0-9a-fA-F]{32})?$
+                  description: Podcast UUID. Supply this or episode_id. An empty unused field is ignored.
+                notes:
+                  type: string
+                  minLength: 0
+                  maxLength: 1024
+                  description: Plain-text notes. An empty string clears existing notes.
+                  example: Worth a listen.
+        description: Episode or podcast to add to the playlist, with optional notes
+  /playlists/{id}/items/{item_id}:
+    put:
+      tags:
+        - Playlist API
+      summary: Update notes for a playlist item.
+      description: |-
+        Replace item notes, or send an empty string to clear them. The item ID and added_at_ms remain unchanged.
+
+        Only playlists owned by your admin API account can be modified; contributor membership does not grant write access.
+      operationId: updatePlaylistItemNotes
+      x-code-samples:
+        - lang: Shell
+          source: |
+            curl -X PUT 'https://listen-api.listennotes.com/api/v2/playlists/m1pe7z60bsw/items/23' \
+              -H "X-ListenAPI-Key: $LISTEN_API_KEY" \
+              --data-urlencode 'notes='
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 11-character playlist ID returned by the playlist endpoints.
+          schema:
+            type: string
+            minLength: 11
+            maxLength: 11
+            example: m1pe7z60bsw
+        - name: item_id
+          in: path
+          required: true
+          description: Integer playlist-item ID returned by GET /playlists/{id} or the add-item endpoint, not a podcast or episode UUID.
+          schema:
+            type: integer
+            minimum: 1
+            example: 23
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-ListenAPI-FreeQuota:
+              $ref: '#/components/headers/X-ListenAPI-FreeQuota'
+            X-ListenAPI-Usage:
+              $ref: '#/components/headers/X-ListenAPI-Usage'
+            X-listenAPI-Latency-Seconds:
+              $ref: '#/components/headers/X-listenAPI-Latency-Seconds'
+            X-ListenAPI-NextBillingDate:
+              $ref: '#/components/headers/X-ListenAPI-NextBillingDate'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaylistItem'
+              example:
+                id: 23
+                type: episode
+                notes: Worth a listen.
+                added_at_ms: 1595567004958
+                data:
+                  id: e53e6992a5b7492f9ea6fcd85d9ad95f
+                  title: An episode worth revisiting
+                  audio: https://example.com/episode.mp3
+                  audio_length_sec: 1200
+                  pub_date_ms: 1595500000000
+        '400':
+          description: Invalid body, unsupported fields, invalid values, or missing required fields.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The playlist is not owned by the API admin.
+        '404':
+          description: Playlist, playlist item, or podcast/episode not found. Item IDs must belong to the specified playlist.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        5XX:
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - notes
+              properties:
+                notes:
+                  type: string
+                  minLength: 0
+                  maxLength: 1024
+                  description: Plain-text notes. An empty string clears existing notes.
+                  example: Worth a listen.
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - notes
+              properties:
+                notes:
+                  type: string
+                  minLength: 0
+                  maxLength: 1024
+                  description: Plain-text notes. An empty string clears existing notes.
+                  example: Worth a listen.
+        description: Updated notes for the playlist item
+    delete:
+      tags:
+        - Playlist API
+      summary: Remove an item from a playlist.
+      description: |-
+        Delete a playlist item. Repeating deletion of the same item succeeds. This does not delete the episode or podcast from the podcast database.
+
+        Only playlists owned by your admin API account can be modified; contributor membership does not grant write access.
+      operationId: deletePlaylistItem
+      x-code-samples:
+        - lang: Shell
+          source: |
+            curl -X DELETE 'https://listen-api.listennotes.com/api/v2/playlists/m1pe7z60bsw/items/23' \
+              -H "X-ListenAPI-Key: $LISTEN_API_KEY"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 11-character playlist ID returned by the playlist endpoints.
+          schema:
+            type: string
+            minLength: 11
+            maxLength: 11
+            example: m1pe7z60bsw
+        - name: item_id
+          in: path
+          required: true
+          description: Integer playlist-item ID returned by GET /playlists/{id} or the add-item endpoint, not a podcast or episode UUID.
+          schema:
+            type: integer
+            minimum: 1
+            example: 23
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-ListenAPI-FreeQuota:
+              $ref: '#/components/headers/X-ListenAPI-FreeQuota'
+            X-ListenAPI-Usage:
+              $ref: '#/components/headers/X-ListenAPI-Usage'
+            X-listenAPI-Latency-Seconds:
+              $ref: '#/components/headers/X-listenAPI-Latency-Seconds'
+            X-ListenAPI-NextBillingDate:
+              $ref: '#/components/headers/X-ListenAPI-NextBillingDate'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - deleted
+                properties:
+                  id:
+                    type: integer
+                  deleted:
+                    type: boolean
+              example:
+                id: 23
+                deleted: true
+        '400':
+          description: Invalid body, unsupported fields, invalid values, or missing required fields.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The playlist is not owned by the API admin.
+        '404':
+          description: Playlist, playlist item, or podcast/episode not found. Item IDs must belong to the specified playlist.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        5XX:
+          $ref: '#/components/responses/ServerError'
   /podcasts/{id}/audience:
     get:
       tags:
@@ -1563,7 +2223,6 @@ paths:
       description: Fetch audience demographics for a podcast - 1) directly measured on the Listen Notes platform; 2) only supports audience breakdown by regions for now; 3) not every podcast has data.
       operationId: getPodcastAudience
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: id
           in: path
           description: Podcast id.
@@ -1607,7 +2266,6 @@ paths:
         Each request will return up to 10 podcasts. You can use the `page` parameter to paginate.
       operationId: getPodcastsByDomainName
       parameters:
-        - $ref: '#/components/parameters/apiKeyParam'
         - name: domain_name
           in: path
           description: A publisher's domain name, e.g., nytimes.com, wondery.com, npr.org...
@@ -1658,6 +2316,7 @@ paths:
 webhooks:
   podcastsSubmitAccepted:
     post:
+      security: []
       requestBody:
         description: Triggered by your request to POST /podcasts/submit, if the podcast submission is accepted.
         content:
@@ -1669,6 +2328,7 @@ webhooks:
           description: Return a 200 status to indicate that the data was received successfully
   podcastsSubmitRejected:
     post:
+      security: []
       requestBody:
         description: Triggered by your request to POST /podcasts/submit, if the podcast submission is rejected.
         content:
@@ -1686,6 +2346,7 @@ webhooks:
           description: Return a 200 status to indicate that the data was received successfully
   podcastDeleted:
     post:
+      security: []
       requestBody:
         description: Triggered by your request to DELETE /podcasts/{id}, if the podcast is actually deleted.
         content:
@@ -1696,6 +2357,12 @@ webhooks:
         '200':
           description: Return a 200 status to indicate that the data was received successfully
 components:
+  securitySchemes:
+    ListenApiKey:
+      type: apiKey
+      in: header
+      name: X-ListenAPI-Key
+      description: Get your API key at https://www.listennotes.com/api/dashboard/. Team keys act as the API admin.
   parameters:
     queryParam:
       name: q
@@ -1708,15 +2375,6 @@ components:
       schema:
         type: string
         example: star wars
-    apiKeyParam:
-      name: X-ListenAPI-Key
-      in: header
-      required: true
-      style: simple
-      explode: false
-      schema:
-        type: string
-      description: Get API Key on listennotes.com/api
     safeModeParam:
       name: safe_mode
       in: query
@@ -1745,7 +2403,9 @@ components:
         audio:
           $ref: '#/components/schemas/AudioField'
         audio_length_sec:
-          $ref: '#/components/schemas/AudioLengthSecField'
+          allOf:
+            - $ref: '#/components/schemas/AudioLengthSecField'
+          description: Audio length of this episode, in seconds
         rss:
           $ref: '#/components/schemas/RssField'
         description_highlighted:
@@ -1778,15 +2438,23 @@ components:
         thumbnail:
           $ref: '#/components/schemas/EpisodeThumbnailField'
         itunes_id:
-          $ref: '#/components/schemas/iTunesIdField'
+          allOf:
+            - $ref: '#/components/schemas/iTunesIdField'
+          description: iTunes id for this podcast
         pub_date_ms:
-          $ref: '#/components/schemas/EpisodePubDateMsField'
+          allOf:
+            - $ref: '#/components/schemas/EpisodePubDateMsField'
+          description: Published date for this episode, as an Epoch Unix timestamp in milliseconds
         id:
           $ref: '#/components/schemas/EpisodeIdField'
         listennotes_url:
-          $ref: '#/components/schemas/EpisodeLNUrlField'
+          allOf:
+            - $ref: '#/components/schemas/EpisodeLNUrlField'
+          description: The url of this episode on ListenNotes.com
         explicit_content:
-          $ref: '#/components/schemas/ExplicitField'
+          allOf:
+            - $ref: '#/components/schemas/ExplicitField'
+          description: Whether this podcast contains explicit language
         link:
           $ref: '#/components/schemas/LinkField'
         podcast:
@@ -1796,25 +2464,41 @@ components:
             id:
               $ref: '#/components/schemas/PodcastIdField'
             genre_ids:
-              $ref: '#/components/schemas/GenreIdsField'
+              allOf:
+                - $ref: '#/components/schemas/GenreIdsField'
+              description: Ids of the genres this podcast belongs to
             listennotes_url:
-              $ref: '#/components/schemas/PodcastLNUrlField'
+              allOf:
+                - $ref: '#/components/schemas/PodcastLNUrlField'
+              description: The url of this podcast on ListenNotes.com
             title_highlighted:
-              $ref: '#/components/schemas/PodcastTitleHighlightedField'
+              allOf:
+                - $ref: '#/components/schemas/PodcastTitleHighlightedField'
+              description: Highlighted segment of podcast name
             title_original:
-              $ref: '#/components/schemas/PodcastTitleOriginalField'
+              allOf:
+                - $ref: '#/components/schemas/PodcastTitleOriginalField'
+              description: Plain text of podcast name
             publisher_highlighted:
-              $ref: '#/components/schemas/PublisherHighlightedField'
+              allOf:
+                - $ref: '#/components/schemas/PublisherHighlightedField'
+              description: Highlighted segment of this podcast's publisher name
             publisher_original:
-              $ref: '#/components/schemas/PublisherOriginalField'
+              allOf:
+                - $ref: '#/components/schemas/PublisherOriginalField'
+              description: Plain text of this podcast's publisher name
             image:
               $ref: '#/components/schemas/ImageField'
             thumbnail:
               $ref: '#/components/schemas/ThumbnailField'
             listen_score:
-              $ref: '#/components/schemas/ListenScoreField'
+              allOf:
+                - $ref: '#/components/schemas/ListenScoreField'
+              description: The estimated popularity score of this podcast compared to all other rss-based public podcasts in the world, on a scale from 0 to 100
             listen_score_global_rank:
-              $ref: '#/components/schemas/ListenScoreGlobalRankField'
+              allOf:
+                - $ref: '#/components/schemas/ListenScoreGlobalRankField'
+              description: The estimated popularity ranking of this podcast compared to all other rss-based public podcasts in the world, such as 0.5%
     PodcastSearchResult:
       type: object
       description: When **type** is *podcast*.
@@ -1832,51 +2516,87 @@ components:
           example: |
             The Star Wars 7x7 Podcast is Rebel-rousing fun for everyday Jedi, between 7 and 14 minutes a day, 7 days a week. Join host Allen Voivod for Star Wars news, history, interviews, trivia, and deep dives into the Star Wars story as told in movies, books, comics, games, cartoons, and more. Subscribe now for your daily dose of Star Wars joy. It's destiny unleashed! #SW7x7
         title_highlighted:
-          $ref: '#/components/schemas/PodcastTitleHighlightedField'
+          allOf:
+            - $ref: '#/components/schemas/PodcastTitleHighlightedField'
+          description: Highlighted segment of podcast name
         title_original:
-          $ref: '#/components/schemas/PodcastTitleOriginalField'
+          allOf:
+            - $ref: '#/components/schemas/PodcastTitleOriginalField'
+          description: Plain text of podcast name
         publisher_highlighted:
-          $ref: '#/components/schemas/PublisherHighlightedField'
+          allOf:
+            - $ref: '#/components/schemas/PublisherHighlightedField'
+          description: Highlighted segment of this podcast's publisher name
         publisher_original:
-          $ref: '#/components/schemas/PublisherOriginalField'
+          allOf:
+            - $ref: '#/components/schemas/PublisherOriginalField'
+          description: Plain text of this podcast's publisher name
         image:
           $ref: '#/components/schemas/ImageField'
         thumbnail:
           $ref: '#/components/schemas/ThumbnailField'
         itunes_id:
-          $ref: '#/components/schemas/iTunesIdField'
+          allOf:
+            - $ref: '#/components/schemas/iTunesIdField'
+          description: iTunes id for this podcast
         latest_episode_id:
-          $ref: '#/components/schemas/LatestEpisodeIdField'
+          allOf:
+            - $ref: '#/components/schemas/LatestEpisodeIdField'
+          description: The id of the most recently published episode of this podcast
         latest_pub_date_ms:
-          $ref: '#/components/schemas/LatestPubDateMsField'
+          allOf:
+            - $ref: '#/components/schemas/LatestPubDateMsField'
+          description: The published date of the latest episode of this podcast, as an Epoch Unix timestamp in milliseconds
         earliest_pub_date_ms:
-          $ref: '#/components/schemas/EarliestPubDateMsField'
+          allOf:
+            - $ref: '#/components/schemas/EarliestPubDateMsField'
+          description: The published date of the oldest episode of this podcast, as an Epoch Unix timestamp in milliseconds
         id:
           $ref: '#/components/schemas/PodcastIdField'
         genre_ids:
-          $ref: '#/components/schemas/GenreIdsField'
+          allOf:
+            - $ref: '#/components/schemas/GenreIdsField'
+          description: Ids of the genres this podcast belongs to
         listennotes_url:
-          $ref: '#/components/schemas/PodcastLNUrlField'
+          allOf:
+            - $ref: '#/components/schemas/PodcastLNUrlField'
+          description: The url of this podcast on ListenNotes.com
         total_episodes:
-          $ref: '#/components/schemas/TotalEpisodesField'
+          allOf:
+            - $ref: '#/components/schemas/TotalEpisodesField'
+          description: Total number of episodes in this podcast
         audio_length_sec:
-          $ref: '#/components/schemas/AvgAudioLengthSecField'
+          allOf:
+            - $ref: '#/components/schemas/AvgAudioLengthSecField'
+          description: Average audio length of all episodes of this podcast, in seconds
         update_frequency_hours:
-          $ref: '#/components/schemas/UpdateFrequencyHoursField'
+          allOf:
+            - $ref: '#/components/schemas/UpdateFrequencyHoursField'
+          description: How frequently this podcast releases a new episode, in hours
         email:
           $ref: '#/components/schemas/EmailField'
         explicit_content:
-          $ref: '#/components/schemas/ExplicitField'
+          allOf:
+            - $ref: '#/components/schemas/ExplicitField'
+          description: Whether this podcast contains explicit language
         website:
           $ref: '#/components/schemas/WebsiteField'
         listen_score:
-          $ref: '#/components/schemas/ListenScoreField'
+          allOf:
+            - $ref: '#/components/schemas/ListenScoreField'
+          description: The estimated popularity score of this podcast compared to all other rss-based public podcasts in the world, on a scale from 0 to 100
         listen_score_global_rank:
-          $ref: '#/components/schemas/ListenScoreGlobalRankField'
+          allOf:
+            - $ref: '#/components/schemas/ListenScoreGlobalRankField'
+          description: The estimated popularity ranking of this podcast compared to all other rss-based public podcasts in the world, such as 0.5%
         has_guest_interviews:
-          $ref: '#/components/schemas/HasGuestInterviewsField'
+          allOf:
+            - $ref: '#/components/schemas/HasGuestInterviewsField'
+          description: Whether this podcast has guest interviews
         has_sponsors:
-          $ref: '#/components/schemas/HasSponsorsField'
+          allOf:
+            - $ref: '#/components/schemas/HasSponsorsField'
+          description: Whether this podcast has sponsors
     CuratedListSearchResult:
       type: object
       description: When **type** is *curated*.
@@ -1884,7 +2604,9 @@ components:
         id:
           $ref: '#/components/schemas/CuratedIdField'
         pub_date_ms:
-          $ref: '#/components/schemas/CuratedPubDateMsField'
+          allOf:
+            - $ref: '#/components/schemas/CuratedPubDateMsField'
+          description: Published date of this curated list, as an Epoch Unix timestamp in milliseconds
         description_highlighted:
           type: string
           description: Highlighted segment of this curated list's description
@@ -1903,11 +2625,17 @@ components:
           description: Plain text of this curated list's title
           example: What are some good Star Wars Podcast to listen to?
         listennotes_url:
-          $ref: '#/components/schemas/CuratedLNUrlField'
+          allOf:
+            - $ref: '#/components/schemas/CuratedLNUrlField'
+          description: The url of this curated list on ListenNotes.com
         source_url:
-          $ref: '#/components/schemas/CuratedSourceUrlField'
+          allOf:
+            - $ref: '#/components/schemas/CuratedSourceUrlField'
+          description: Url of the source of this curated list
         source_domain:
-          $ref: '#/components/schemas/CuratedSourceDomainField'
+          allOf:
+            - $ref: '#/components/schemas/CuratedSourceDomainField'
+          description: The domain name of the source of this curated list
         total:
           $ref: '#/components/schemas/CuratedTotalPodcastsField'
         podcasts:
@@ -2312,6 +3040,40 @@ components:
           type: string
           description: Why this episode or podcast is deleted?
           example: This episode is deleted from the podcast database, because...
+    PlaylistSummary:
+      type: object
+      description: A playlist
+      properties:
+        type:
+          $ref: '#/components/schemas/PlaylistDefaultTypeField'
+        episode_count:
+          type: integer
+          description: The number of episodes (including custom audio) in this playlist.
+          example: 23
+        podcast_count:
+          type: integer
+          description: The number of podcasts in this playlist.
+          example: 10
+        total_audio_length_sec:
+          type: integer
+          description: Total audio length of all episodes in this playlist, in seconds.
+          example: 234567
+        id:
+          $ref: '#/components/schemas/PlaylistIdField'
+        name:
+          $ref: '#/components/schemas/PlaylistNameField'
+        description:
+          $ref: '#/components/schemas/PlaylistDescriptionField'
+        image:
+          $ref: '#/components/schemas/PlaylistImageField'
+        thumbnail:
+          $ref: '#/components/schemas/PlaylistThumbnailField'
+        listennotes_url:
+          allOf:
+            - $ref: '#/components/schemas/PlaylistListennotesUrlField'
+          description: The url of this playlist on ListenNotes.com
+        visibility:
+          $ref: '#/components/schemas/PlaylistVisibilityField'
     PlaylistItem:
       type: object
       description: An item in a playlist
@@ -2340,11 +3102,56 @@ components:
           description: Timestamp when this item is added. It is an Epoch Unix timestamp in milliseconds.
           example: 1595567004958
         data:
+          description: The episode, podcast or custom audio that this item holds, or a placeholder when it has been deleted
           oneOf:
-            - $ref: '#/components/schemas/EpisodeSimple'
-            - $ref: '#/components/schemas/PodcastSimple'
-            - $ref: '#/components/schemas/CustomAudio'
-            - $ref: '#/components/schemas/DeletedItem'
+            - $ref: '#/components/schemas/PlaylistEpisodeData'
+            - $ref: '#/components/schemas/PlaylistPodcastData'
+            - $ref: '#/components/schemas/PlaylistCustomAudioData'
+            - $ref: '#/components/schemas/PlaylistDeletedItemData'
+    PlaylistEpisodeData:
+      description: An episode in a playlist. It always carries its podcast.
+      allOf:
+        - $ref: '#/components/schemas/EpisodeSimple'
+        - type: object
+          required:
+            - podcast
+          properties:
+            podcast:
+              allOf:
+                - $ref: '#/components/schemas/PodcastMinimum'
+              description: The podcast that this episode belongs to
+    PlaylistPodcastData:
+      description: A podcast in a playlist. It always carries its publisher.
+      allOf:
+        - $ref: '#/components/schemas/PodcastSimple'
+        - type: object
+          required:
+            - publisher
+          properties:
+            publisher:
+              $ref: '#/components/schemas/PublisherField'
+    PlaylistCustomAudioData:
+      description: A custom audio item in a playlist. It always carries its audio URL.
+      allOf:
+        - $ref: '#/components/schemas/CustomAudio'
+        - type: object
+          required:
+            - audio
+          properties:
+            audio:
+              type: string
+              description: Audio url, which can be played directly.
+    PlaylistDeletedItemData:
+      description: A deleted item in a playlist. It always carries its status.
+      allOf:
+        - $ref: '#/components/schemas/DeletedItem'
+        - type: object
+          required:
+            - status
+          properties:
+            status:
+              type: string
+              description: The status of this episode or podcast. For now, the only possible value is **deleted**.
     SearchResponse:
       type: object
       properties:
@@ -2767,7 +3574,8 @@ components:
           example: 234567
         type:
           description: |
-            The type of this playlist, which should be either **episode_list** or **podcast_list**.
+            The selected view: **episode_list** or **podcast_list**.
+            Uses the saved default type unless the request specifies a type query parameter.
           type: string
           example: episode_list
           enum:
@@ -2843,6 +3651,8 @@ components:
             type: object
             description: A playlist
             properties:
+              type:
+                $ref: '#/components/schemas/PlaylistDefaultTypeField'
               episode_count:
                 type: integer
                 description: The number of episodes (including custom audio) in this playlist.
@@ -2866,11 +3676,15 @@ components:
               thumbnail:
                 $ref: '#/components/schemas/PlaylistThumbnailField'
               listennotes_url:
-                $ref: '#/components/schemas/PlaylistListennotesUrlField'
+                allOf:
+                  - $ref: '#/components/schemas/PlaylistListennotesUrlField'
+                description: The url of this playlist on ListenNotes.com
               visibility:
                 $ref: '#/components/schemas/PlaylistVisibilityField'
               last_timestamp_ms:
-                $ref: '#/components/schemas/PlaylistLastTimestampMsField'
+                allOf:
+                  - $ref: '#/components/schemas/PlaylistLastTimestampMsField'
+                description: Pass to the `last_timestamp_ms` parameter of `GET /playlists/{id}` to paginate through the items of this playlist
     PodcastLookingForField:
       type: object
       properties:
@@ -3181,8 +3995,15 @@ components:
       example: https://production.listennotes.com/web/image/4bbb6992f3cc4a5a98fa95fc08cb4513.jpg
     PlaylistListennotesUrlField:
       type: string
-      description: The url of this playlist on ListenNotes.com.
-      example: https://www.listennotes.com/listen/podcasts-about-podcasting-m1pe7z60bsw/?display=episode
+      description: The URL of the playlist view indicated by type. Playlist summaries use the saved default view; fetching items with an explicit type returns the URL for that selected view.
+      example: https://www.listennotes.com/playlists/podcasts-about-podcasting-m1pe7z60bsw/episodes/
+    PlaylistDefaultTypeField:
+      type: string
+      description: The saved default view of the playlist. Changing it preserves all episodes and podcasts.
+      example: episode_list
+      enum:
+        - episode_list
+        - podcast_list
     PlaylistVisibilityField:
       type: string
       description: Visibility of this playlist.

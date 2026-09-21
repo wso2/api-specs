@@ -1,0 +1,1494 @@
+openapi: 3.1.0
+info:
+  title: Azure Event Hubs REST API
+  version: "2014-01"
+  description: |
+    OpenAPI 3.1 description of the Azure Event Hubs REST API exposed on the
+    namespace endpoint, https://{namespaceName}.servicebus.windows.net.
+
+    It covers all three documented surfaces:
+
+      - Runtime (publisher) operations
+        https://learn.microsoft.com/en-us/rest/api/eventhub/event-hubs-runtime-rest
+      - Entity management operations
+        https://learn.microsoft.com/en-us/rest/api/eventhub/event-hubs-management-rest
+      - Publisher policy operations
+        https://learn.microsoft.com/en-us/rest/api/eventhub/publisher-policy-operations
+
+    Authorization uses either a Microsoft Entra ID (Azure AD) JWT bearer token or
+    a Shared Access Signature (SAS) token. Every request sets
+    `Content-Type: application/atom+xml;type=entry;charset=utf-8`, including the
+    runtime sends whose bodies are JSON text.
+
+    The documented API version is 2014-01. Two operation groups use others in
+    Microsoft's own examples: the partition runtime metadata operations return
+    `LastEnqueuedOffset` and `LastEnqueuedTimeUtc` from 2015-01 onward and their
+    examples request 2015-01, and the Revoke publisher example requests 2014-05.
+
+    Management responses are Atom entries and feeds that carry a Service Bus
+    description document inside `<content>`.
+
+    Two pairs of documented tasks share a method and path and are therefore
+    represented here as single operations. See docs/spec/sanitations.md.
+
+      - Send event / Send batch events   POST /{eventHubPath}
+                                         differ by request Content-Type
+      - Create Event Hub / Update Event Hub  PUT /{eventHubPath}
+                                         differ by the If-Match header
+
+    Microsoft marks the entity management operations obsolete and retired as of
+    2021-11-01; the supported replacement is the Azure Resource Manager Event
+    Hubs API on management.azure.com. They are described here because the
+    published connector exposes them against this endpoint.
+
+  contact:
+    name: Microsoft Azure
+    url: https://azure.microsoft.com/support/
+
+externalDocs:
+  description: Event Hubs service REST - Microsoft Learn
+  url: https://learn.microsoft.com/en-us/rest/api/eventhub/event-hubs-runtime-rest
+
+servers:
+  - url: https://{namespaceName}.servicebus.windows.net
+    description: Azure Event Hubs namespace endpoint
+    variables:
+      namespaceName:
+        description: Name of the Event Hubs namespace.
+        default: your-namespace
+
+security:
+  - sasToken: []
+  - bearerToken: []
+
+tags:
+  - name: Events
+    description: Publish events to an Event Hub.
+  - name: Event Hubs
+    description: Manage Event Hub entities within a namespace.
+  - name: Consumer Groups
+    description: Manage consumer groups on an Event Hub.
+  - name: Partitions
+    description: Read partition runtime metadata.
+  - name: Publisher Policy
+    description: Revoke and restore Event Hub publishers.
+
+paths:
+
+  # ---------------------------------------------------------------- runtime --
+
+  /{eventHubPath}/messages:
+    post:
+      operationId: sendEvent
+      tags:
+        - Events
+      summary: Send event
+      description: |
+        Sends a new event, or a batch of events, to an Event Hub.
+
+        For a single event, set Content-Type to
+        `application/atom+xml;type=entry;charset=utf-8` as Microsoft documents
+        for all Event Hubs requests. The request body is the event body; the
+        documented examples send JSON text under that Content-Type.
+
+        For a batch, set Content-Type to
+        `application/vnd.microsoft.servicebus.json` and send a JSON array of
+        message objects. Batching merges several messages into one request,
+        reducing the number of connections and packet headers.
+
+        `UserProperties` sent as headers are ignored on batch requests; set
+        per-message user properties in the body instead.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+        - $ref: '#/components/parameters/retryPolicy'
+        - $ref: '#/components/parameters/userProperties'
+        - $ref: '#/components/parameters/brokerProperties'
+      requestBody:
+        required: true
+        description: |
+          Event body for a single event, or a JSON array of message objects for
+          a batch.
+        content:
+          application/atom+xml;type=entry;charset=utf-8:
+            schema:
+              $ref: '#/components/schemas/EventPayload'
+            example:
+              DeviceId: dev-01
+              Temperature: "37.0"
+          application/vnd.microsoft.servicebus.json:
+            schema:
+              $ref: '#/components/schemas/BatchEventPayload'
+            example:
+              - Body: Message1
+                UserProperties:
+                  Alert: Strong Wind
+              - Body: Message2
+              - Body: Message3
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventPayload'
+          text/plain:
+            schema:
+              type: string
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          $ref: '#/components/responses/EmptyCreated'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /{eventHubPath}/partitions/{partitionId}/messages:
+    post:
+      operationId: sendPartitionEvent
+      tags:
+        - Events
+      summary: Send partition event
+      description: |
+        Sends a new event to a specified partition in an Event Hub.
+
+        Sending directly to a partition bypasses the service-side partition
+        assignment that a partition key would otherwise drive.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/partitionId'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+        - $ref: '#/components/parameters/retryPolicy'
+        - $ref: '#/components/parameters/userProperties'
+        - $ref: '#/components/parameters/brokerProperties'
+      requestBody:
+        $ref: '#/components/requestBodies/EventRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/EmptyCreated'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /{eventHubPath}/publishers/{publisherId}/messages:
+    post:
+      operationId: sendEventWithPublisherId
+      tags:
+        - Events
+      summary: Send event with publisher ID
+      description: |
+        Sends a new event to an Event Hub with a specified publisher ID.
+
+        The publisher ID identifies the sender in the Event Hubs publisher
+        policy model.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/publisherId'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+        - $ref: '#/components/parameters/retryPolicy'
+        - $ref: '#/components/parameters/userProperties'
+        - $ref: '#/components/parameters/brokerProperties'
+      requestBody:
+        $ref: '#/components/requestBodies/EventRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/EmptyCreated'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # ------------------------------------------------------------ event hubs --
+
+  /$Resources/Eventhubs:
+    get:
+      operationId: listEventHubs
+      tags:
+        - Event Hubs
+      summary: List Event Hubs
+      description: |
+        Retrieves all metadata associated with all Event Hubs within the
+        namespace. The response is an Atom feed of Event Hub entries.
+      parameters:
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      responses:
+        '200':
+          description: Success. The body contains an Atom feed of Event Hub descriptions.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/EventHubFeed'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /{eventHubPath}:
+
+    put:
+      operationId: createOrUpdateEventHub
+      tags:
+        - Event Hubs
+      summary: Create or update an Event Hub
+      description: |
+        Creates a new Event Hub, or updates an existing one.
+
+        Microsoft documents these as two tasks on the same method and path,
+        distinguished only by the `If-Match` header:
+
+          - Create Event Hub - omit `If-Match`. Responds 201. If the path is
+            already occupied the service responds 409.
+          - Update Event Hub - set `If-Match: *`. Responds 200. If the header is
+            missing on an existing Event Hub, the service responds 409 saying
+            the Event Hub already exists.
+
+        On create, the settable properties are `MessageRetentionInDays`,
+        `Authorization`, `Status`, `UserMetadata` and `PartitionCount`, and they
+        must appear **in that order** - a property out of order is interpreted
+        as a user property and ends up in the description twice, once with the
+        supplied value and once with the default. On update only
+        `MessageRetentionInDays` may be changed; any other change is an error,
+        and settable properties that are omitted are reset to their defaults.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody:
+        required: true
+        description: Atom entry with an `EventHubDescription` embedded in the content.
+        content:
+          application/atom+xml;type=entry;charset=utf-8:
+            schema:
+              $ref: '#/components/schemas/EventHubEntry'
+      responses:
+        '200':
+          description: |
+            Success - the Event Hub was updated. The body contains the Event Hub
+            description; properties omitted from the request are returned with
+            their default values.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/EventHubEntry'
+        '201':
+          description: |
+            Event Hub created. The body contains the description of the created
+            Event Hub.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/EventHubEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Quota exceeded; Event Hub not created.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: |
+            On create, the Event Hub already exists or the path is already
+            occupied. On update, the `If-Match` header was missing.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    get:
+      operationId: getEventHub
+      tags:
+        - Event Hubs
+      summary: Get Event Hub
+      description: Retrieves all metadata associated with the specified Event Hub.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      responses:
+        '200':
+          description: Success. The body contains the Event Hub description.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/EventHubEntry'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      operationId: deleteEventHub
+      tags:
+        - Event Hubs
+      summary: Delete Event Hub
+      description: |
+        Deletes an Event Hub. This operation also removes all associated state.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      responses:
+        '200':
+          $ref: '#/components/responses/EmptyOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # -------------------------------------------------------- consumer groups --
+
+  /{eventHubPath}/consumergroups:
+    get:
+      operationId: listConsumerGroups
+      tags:
+        - Consumer Groups
+      summary: List consumer groups
+      description: |
+        Retrieves all consumer groups associated with the specified Event Hub.
+        The response is an Atom feed of consumer group entries.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      responses:
+        '200':
+          description: Success. The body contains an Atom feed of consumer group descriptions.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/ConsumerGroupFeed'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /{eventHubPath}/consumergroups/{consumergroupName}:
+
+    put:
+      operationId: createConsumerGroup
+      tags:
+        - Consumer Groups
+      summary: Create consumer group
+      description: |
+        Creates a new consumer group on the specified Event Hub. The only
+        settable property is `UserMetadata`, which defaults to empty.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/consumergroupName'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      requestBody:
+        required: true
+        description: Atom entry with a `ConsumerGroupDescription` embedded in the content.
+        content:
+          application/atom+xml;type=entry;charset=utf-8:
+            schema:
+              $ref: '#/components/schemas/ConsumerGroupEntry'
+      responses:
+        '201':
+          description: Created. The body contains the consumer group description.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/ConsumerGroupEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Quota exceeded; consumer group not created.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: |
+            The specified consumer group already exists, or the specified path is
+            already occupied.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    get:
+      operationId: getConsumerGroup
+      tags:
+        - Consumer Groups
+      summary: Get consumer group
+      description: Retrieves all metadata associated with the specified consumer group.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/consumergroupName'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      responses:
+        '200':
+          description: Success. The body contains the consumer group description.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/ConsumerGroupEntry'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      operationId: deleteConsumerGroup
+      tags:
+        - Consumer Groups
+      summary: Delete consumer group
+      description: |
+        Deletes a consumer group. This operation also removes all associated
+        state.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/consumergroupName'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      responses:
+        '200':
+          $ref: '#/components/responses/EmptyOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # ------------------------------------------------------------- partitions --
+
+  /{eventHubPath}/consumergroups/{consumergroupName}/partitions:
+    get:
+      operationId: listPartitionRuntimeMetadata
+      tags:
+        - Partitions
+      summary: List partition runtime metadata
+      description: |
+        Returns the runtime metadata for all partitions on an Event Hub, as seen
+        by the given consumer group. The response is an Atom feed of partition
+        entries.
+
+        Request api-version 2015-01 or later to receive `LastEnqueuedOffset` and
+        `LastEnqueuedTimeUtc`.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/consumergroupName'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      responses:
+        '200':
+          description: Success. The body contains an Atom feed of partition descriptions.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/PartitionFeed'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /{eventHubPath}/consumergroups/{consumergroupName}/partitions/{partitionId}:
+    get:
+      operationId: getPartitionRuntimeMetadata
+      tags:
+        - Partitions
+      summary: Get partition runtime metadata
+      description: |
+        Returns the runtime metadata for a specified partition on an Event Hub,
+        as seen by the given consumer group.
+
+        Request api-version 2015-01 or later to receive `LastEnqueuedOffset` and
+        `LastEnqueuedTimeUtc`.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/consumergroupName'
+        - $ref: '#/components/parameters/partitionId'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      responses:
+        '200':
+          description: Success. The body contains the partition description.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/PartitionEntry'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # ------------------------------------------------------- publisher policy --
+
+  /{eventHubPath}/revokedpublishers:
+    get:
+      operationId: getRevokedPublishers
+      tags:
+        - Publisher Policy
+      summary: Get revoked publishers
+      description: |
+        Retrieves all revoked publishers within the specified Event Hub. The
+        response is an Atom feed of revoked publisher entries.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      responses:
+        '200':
+          description: |
+            Success. The body contains a description of the revoked publishers of
+            the queried Event Hub.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/RevokedPublisherFeed'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /{eventHubPath}/revokedpublishers/{publisherName}:
+
+    put:
+      operationId: revokePublisher
+      tags:
+        - Publisher Policy
+      summary: Revoke publisher
+      description: |
+        Revokes a publisher. A revoked publisher encounters errors when sending
+        an event to the specified Event Hub.
+
+        The request body must supply `Name`, the name of the publisher being
+        revoked.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/publisherName'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      requestBody:
+        required: true
+        description: |
+          Atom entry with a `RevokedPublisherDescription` embedded in the
+          content.
+        content:
+          application/atom+xml;type=entry;charset=utf-8:
+            schema:
+              $ref: '#/components/schemas/RevokedPublisherEntry'
+      responses:
+        '201':
+          description: |
+            Created. The body contains a description of the revoked publisher.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/RevokedPublisherEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: The specified publisher is already revoked.
+          content:
+            application/atom+xml:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      operationId: resumePublisher
+      tags:
+        - Publisher Policy
+      summary: Resume publisher
+      description: |
+        Restores a revoked publisher, enabling it to resume sending events to the
+        specified Event Hub.
+      parameters:
+        - $ref: '#/components/parameters/eventHubPath'
+        - $ref: '#/components/parameters/publisherName'
+        - $ref: '#/components/parameters/apiVersion'
+        - $ref: '#/components/parameters/timeout'
+      responses:
+        '200':
+          $ref: '#/components/responses/EmptyOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+
+  parameters:
+
+    eventHubPath:
+      name: eventHubPath
+      in: path
+      required: true
+      description: Path to the Event Hub (the Event Hub name).
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 256
+      example: your-event-hub
+
+    partitionId:
+      name: partitionId
+      in: path
+      required: true
+      description: ID of a partition on the Event Hub.
+      schema:
+        type: string
+        minLength: 1
+      example: "0"
+
+    publisherId:
+      name: publisherId
+      in: path
+      required: true
+      description: Name of the publisher.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 256
+      example: dev-01
+
+    publisherName:
+      name: publisherName
+      in: path
+      required: true
+      description: |
+        Name of the publisher, as used in the publisher policy operations.
+
+        This is the same identifier the send path calls `publisherId`; the two
+        reference pages name it differently and both spellings are kept here to
+        match their respective documentation.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 256
+      example: your-publisher
+
+    consumergroupName:
+      name: consumergroupName
+      in: path
+      required: true
+      description: |
+        Name of the consumer group. Every Event Hub has a default group named
+        `$Default`.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 256
+      example: $Default
+
+    apiVersion:
+      name: api-version
+      in: query
+      required: true
+      description: |
+        Event Hubs REST API version. Microsoft documents 2014-01 as the common
+        version for every operation group, but two groups use a later version in
+        their own examples:
+
+          - partition runtime metadata returns `LastEnqueuedOffset` and
+            `LastEnqueuedTimeUtc` only from 2015-01, and its examples request
+            2015-01
+          - the Revoke publisher example requests 2014-05, which is also what the
+            published connector sends for the publisher policy operations
+
+        All three values are accepted here. See docs/spec/sanitations.md.
+      schema:
+        type: string
+        enum:
+          - "2014-01"
+          - "2014-05"
+          - "2015-01"
+        default: "2014-01"
+
+    timeout:
+      name: timeout
+      in: query
+      required: false
+      description: |
+        Operation timeout in seconds. Microsoft's request examples use
+        `timeout=60`; the documentation does not state a permitted range.
+      schema:
+        type: integer
+        format: int32
+      example: 60
+
+    ifMatch:
+      name: If-Match
+      in: header
+      required: false
+      description: |
+        Set to `*` to update an existing Event Hub. Omit to create a new one.
+
+        Microsoft documents this header as **required** for Update Event Hub.
+        It is optional here only because create and update share a method and
+        path and are represented as one operation. When updating, supply every
+        property value you want to keep - values not provided are reset to the
+        service defaults.
+      schema:
+        type: string
+        enum:
+          - '*'
+      example: '*'
+
+    retryPolicy:
+      name: x-ms-retrypolicy
+      in: header
+      required: false
+      description: |
+        Set to `NoRetry` to disable automatic retry on send operations when
+        transient errors occur.
+      schema:
+        type: string
+        enum:
+          - NoRetry
+
+    userProperties:
+      name: UserProperties
+      in: header
+      required: false
+      description: |
+        Optional custom application properties, as property-name/property-value
+        pairs.
+
+        On the wire each property is sent as its own HTTP header, named for the
+        property - for example `WindAlert: Strong Winds`. A single named
+        parameter is used here because OpenAPI cannot describe headers whose
+        names are chosen by the caller. See docs/spec/sanitations.md.
+
+        Ignored by the service on batch requests; use the per-message
+        `UserProperties` field in the batch body instead.
+      schema:
+        type: string
+      example: |
+        WindAlert: Strong Winds
+        GeneralAlert: Thunderstorms
+
+    brokerProperties:
+      name: BrokerProperties
+      in: header
+      required: false
+      description: |
+        Optional broker properties for a single event, as a JSON object encoded
+        in the header value - for example `{"PartitionKey":"device-01"}`.
+
+        This is how a partition key is supplied on a single send. It follows the
+        Service Bus broker-properties convention and is not listed on the Event
+        Hubs runtime reference page; see docs/spec/sanitations.md.
+
+        For batch requests, set `BrokerProperties` per message in the body
+        instead.
+      schema:
+        type: string
+      example: '{"PartitionKey":"device-01"}'
+
+  requestBodies:
+
+    EventRequest:
+      required: true
+      description: |
+        The body of the event message. Microsoft documents the body as plain
+        text and shows JSON content in the examples.
+      content:
+        application/atom+xml;type=entry;charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/EventPayload'
+          example:
+            DeviceId: dev-01
+            Temperature: "37.0"
+        application/json:
+          schema:
+            $ref: '#/components/schemas/EventPayload'
+        text/plain:
+          schema:
+            type: string
+        application/octet-stream:
+          schema:
+            type: string
+            format: binary
+
+  responses:
+
+    EmptyCreated:
+      description: Success. The response body is empty.
+      headers:
+        Content-Type:
+          description: Content type returned by the service.
+          schema:
+            type: string
+          example: application/xml; charset=utf-8
+
+    EmptyOk:
+      description: Success. The response body is empty.
+      headers:
+        Content-Type:
+          description: Content type returned by the service.
+          schema:
+            type: string
+
+    BadRequest:
+      description: Bad request. The body contains an error code and error message.
+      content:
+        application/atom+xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    Unauthorized:
+      description: |
+        Authorization failure. The body contains an error code and error
+        message.
+      content:
+        application/atom+xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    InternalServerError:
+      description: |
+        Internal error. The body contains an error code and error message.
+      content:
+        application/atom+xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+
+    # -- runtime payloads ---------------------------------------------------
+
+    EventPayload:
+      description: |
+        The body of an individual Event Hubs event. The service accepts
+        arbitrary application data, so this schema permits JSON objects,
+        arrays and scalars as well as text.
+      oneOf:
+        - type: object
+          additionalProperties: true
+        - type: array
+          items: {}
+        - type: string
+        - type: number
+        - type: boolean
+        - type: 'null'
+
+    BatchEventPayload:
+      type: array
+      description: |
+        Batch payload sent to POST /{eventHubPath}/messages with Content-Type
+        `application/vnd.microsoft.servicebus.json`. Each array item is one
+        event.
+      minItems: 1
+      items:
+        $ref: '#/components/schemas/BatchEventMessage'
+      example:
+        - Body: Message1
+          UserProperties:
+            Alert: Strong Wind
+        - Body: Message2
+        - Body: Message3
+
+    BatchEventMessage:
+      type: object
+      required:
+        - Body
+      properties:
+        Body:
+          description: Event body.
+          oneOf:
+            - type: object
+              additionalProperties: true
+            - type: array
+              items: {}
+            - type: string
+            - type: number
+            - type: boolean
+            - type: 'null'
+        UserProperties:
+          type: object
+          description: |
+            Custom application properties for this event. Batch requests carry
+            user properties here rather than in headers.
+          additionalProperties:
+            type: string
+        BrokerProperties:
+          $ref: '#/components/schemas/BrokerProperties'
+
+    BrokerProperties:
+      type: object
+      description: |
+        Broker-assigned message properties for an event in a batch. Set
+        `PartitionKey` to route the event by key.
+      properties:
+        PartitionKey:
+          type: string
+          description: Key used by the service to assign the event to a partition.
+        Label:
+          type: string
+        MessageId:
+          type: string
+        CorrelationId:
+          type: string
+        SessionId:
+          type: string
+        ReplyTo:
+          type: string
+
+    # -- Atom envelope ------------------------------------------------------
+
+    AtomAuthor:
+      type: object
+      xml:
+        name: author
+        namespace: http://www.w3.org/2005/Atom
+      properties:
+        name:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+
+    AtomLink:
+      type: object
+      xml:
+        name: link
+        namespace: http://www.w3.org/2005/Atom
+      properties:
+        rel:
+          type: string
+          xml:
+            attribute: true
+        href:
+          type: string
+          xml:
+            attribute: true
+
+    EventHubEntry:
+      type: object
+      description: |
+        Atom entry whose `content` carries an `EventHubDescription`. Used as both
+        the request body for create/update and the response body for
+        create/update/get.
+      xml:
+        name: entry
+        namespace: http://www.w3.org/2005/Atom
+      properties:
+        id:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        title:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        published:
+          type: string
+          format: date-time
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        updated:
+          type: string
+          format: date-time
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        author:
+          $ref: '#/components/schemas/AtomAuthor'
+        link:
+          $ref: '#/components/schemas/AtomLink'
+        content:
+          type: object
+          xml:
+            name: content
+            namespace: http://www.w3.org/2005/Atom
+          properties:
+            type:
+              type: string
+              xml:
+                attribute: true
+              example: application/xml
+            EventHubDescription:
+              $ref: '#/components/schemas/EventHubDescription'
+
+    EventHubFeed:
+      type: object
+      description: Atom feed of Event Hub entries.
+      xml:
+        name: feed
+        namespace: http://www.w3.org/2005/Atom
+      properties:
+        title:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        id:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        updated:
+          type: string
+          format: date-time
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        link:
+          $ref: '#/components/schemas/AtomLink'
+        entry:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventHubEntry'
+          xml:
+            name: entry
+            namespace: http://www.w3.org/2005/Atom
+            wrapped: false
+
+    ConsumerGroupEntry:
+      type: object
+      description: Atom entry whose `content` carries a `ConsumerGroupDescription`.
+      xml:
+        name: entry
+        namespace: http://www.w3.org/2005/Atom
+      properties:
+        id:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        title:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        published:
+          type: string
+          format: date-time
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        updated:
+          type: string
+          format: date-time
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        link:
+          $ref: '#/components/schemas/AtomLink'
+        content:
+          type: object
+          xml:
+            name: content
+            namespace: http://www.w3.org/2005/Atom
+          properties:
+            type:
+              type: string
+              xml:
+                attribute: true
+            ConsumerGroupDescription:
+              $ref: '#/components/schemas/ConsumerGroupDescription'
+
+    ConsumerGroupFeed:
+      type: object
+      description: Atom feed of consumer group entries.
+      xml:
+        name: feed
+        namespace: http://www.w3.org/2005/Atom
+      properties:
+        title:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        id:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        updated:
+          type: string
+          format: date-time
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        link:
+          $ref: '#/components/schemas/AtomLink'
+        entry:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsumerGroupEntry'
+          xml:
+            name: entry
+            namespace: http://www.w3.org/2005/Atom
+            wrapped: false
+
+    PartitionEntry:
+      type: object
+      description: Atom entry whose `content` carries a `PartitionDescription`.
+      xml:
+        name: entry
+        namespace: http://www.w3.org/2005/Atom
+      properties:
+        id:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        title:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        published:
+          type: string
+          format: date-time
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        updated:
+          type: string
+          format: date-time
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        link:
+          $ref: '#/components/schemas/AtomLink'
+        content:
+          type: object
+          xml:
+            name: content
+            namespace: http://www.w3.org/2005/Atom
+          properties:
+            type:
+              type: string
+              xml:
+                attribute: true
+            PartitionDescription:
+              $ref: '#/components/schemas/PartitionDescription'
+
+    PartitionFeed:
+      type: object
+      description: Atom feed of partition entries.
+      xml:
+        name: feed
+        namespace: http://www.w3.org/2005/Atom
+      properties:
+        title:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        id:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        updated:
+          type: string
+          format: date-time
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        link:
+          $ref: '#/components/schemas/AtomLink'
+        entry:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartitionEntry'
+          xml:
+            name: entry
+            namespace: http://www.w3.org/2005/Atom
+            wrapped: false
+
+    RevokedPublisherEntry:
+      type: object
+      description: Atom entry whose `content` carries a `RevokedPublisherDescription`.
+      xml:
+        name: entry
+        namespace: http://www.w3.org/2005/Atom
+      properties:
+        id:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        title:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        updated:
+          type: string
+          format: date-time
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        link:
+          $ref: '#/components/schemas/AtomLink'
+        content:
+          type: object
+          xml:
+            name: content
+            namespace: http://www.w3.org/2005/Atom
+          properties:
+            type:
+              type: string
+              xml:
+                attribute: true
+            RevokedPublisherDescription:
+              $ref: '#/components/schemas/RevokedPublisherDescription'
+
+    RevokedPublisherFeed:
+      type: object
+      description: Atom feed of revoked publisher entries.
+      xml:
+        name: feed
+        namespace: http://www.w3.org/2005/Atom
+      properties:
+        title:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        id:
+          type: string
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        updated:
+          type: string
+          format: date-time
+          xml:
+            namespace: http://www.w3.org/2005/Atom
+        link:
+          $ref: '#/components/schemas/AtomLink'
+        entry:
+          type: array
+          items:
+            $ref: '#/components/schemas/RevokedPublisherEntry'
+          xml:
+            name: entry
+            namespace: http://www.w3.org/2005/Atom
+            wrapped: false
+
+    # -- Service Bus description documents ----------------------------------
+
+    EventHubDescription:
+      type: object
+      description: |
+        Description of an Event Hub entity.
+
+        On create, the settable properties must be supplied in the order
+        `MessageRetentionInDays`, `Authorization`, `Status`, `UserMetadata`,
+        `PartitionCount`; a property out of order is treated as a user property.
+        The remaining properties are read-only.
+      xml:
+        name: EventHubDescription
+        namespace: http://schemas.microsoft.com/netservices/2010/10/servicebus/connect
+      properties:
+        MessageRetentionInDays:
+          type: integer
+          format: int64
+          default: 0
+          description: Number of days to retain the events for this Event Hub.
+        Authorization:
+          description: Authorization rules supplied at creation time.
+          $ref: '#/components/schemas/AuthorizationRules'
+        Status:
+          type: string
+          default: Active
+          description: Current status of the Event Hub.
+        UserMetadata:
+          type: string
+          description: Free-form user metadata.
+        PartitionCount:
+          type: integer
+          format: int32
+          default: 16
+          description: Number of partitions on the Event Hub.
+        SizeInBytes:
+          type: integer
+          format: int64
+          readOnly: true
+        AuthorizationRules:
+          readOnly: true
+          $ref: '#/components/schemas/AuthorizationRules'
+        CreatedAt:
+          type: string
+          readOnly: true
+          description: The exact time the Event Hub was created.
+        UpdatedAt:
+          type: string
+          readOnly: true
+          description: The exact time the Event Hub was updated.
+        AccessedAt:
+          type: string
+          readOnly: true
+        PartitionIds:
+          type: array
+          readOnly: true
+          description: Identifiers for the partitions created for the Event Hub.
+          items:
+            type: string
+            xml:
+              name: string
+              namespace: http://schemas.microsoft.com/2003/10/Serialization/Arrays
+          xml:
+            wrapped: true
+        EntityAvailabilityStatus:
+          type: string
+          readOnly: true
+
+    AuthorizationRules:
+      type: object
+      description: Collection of authorization rules on an entity.
+      properties:
+        AuthorizationRule:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthorizationRule'
+          xml:
+            name: AuthorizationRule
+            wrapped: false
+
+    AuthorizationRule:
+      type: object
+      description: |
+        A shared access authorization rule. The `i:type` attribute carries the
+        concrete rule type, for example `SharedAccessAuthorizationRule`.
+      properties:
+        ClaimType:
+          type: string
+        ClaimValue:
+          type: string
+        Rights:
+          type: object
+          properties:
+            AccessRights:
+              type: array
+              description: Granted rights, such as Send, Listen and Manage.
+              items:
+                type: string
+              xml:
+                name: AccessRights
+                wrapped: false
+        CreatedTime:
+          type: string
+          format: date-time
+        ModifiedTime:
+          type: string
+          format: date-time
+        KeyName:
+          type: string
+        PrimaryKey:
+          type: string
+        SecondaryKey:
+          type: string
+
+    ConsumerGroupDescription:
+      type: object
+      description: Description of a consumer group on an Event Hub.
+      xml:
+        name: ConsumerGroupDescription
+        namespace: http://schemas.microsoft.com/netservices/2010/10/servicebus/connect
+      properties:
+        UserMetadata:
+          type: string
+          description: Free-form user metadata. Defaults to empty.
+        CreatedAt:
+          type: string
+          readOnly: true
+          description: The exact time the consumer group was created.
+        UpdatedAt:
+          type: string
+          readOnly: true
+          description: The exact time the consumer group was updated.
+
+    PartitionDescription:
+      type: object
+      description: |
+        Runtime metadata for one partition, as seen by a consumer group. All
+        fields are read-only.
+      xml:
+        name: PartitionDescription
+        namespace: http://schemas.microsoft.com/netservices/2010/10/servicebus/connect
+      properties:
+        SizeInBytes:
+          type: integer
+          format: int64
+          readOnly: true
+          description: Approximate size, in bytes, of the partition.
+        BeginSequenceNumber:
+          type: string
+          readOnly: true
+          description: The beginning sequence number.
+        EndSequenceNumber:
+          type: string
+          readOnly: true
+          description: The end sequence number.
+        IncomingBytesPerSecond:
+          type: string
+          readOnly: true
+          description: |
+            Approximate incoming rate of events, in bytes per second, for this
+            partition in this consumer group.
+        OutgoingBytesPerSecond:
+          type: string
+          readOnly: true
+          description: |
+            Approximate outgoing rate, in bytes per second, for this partition in
+            this consumer group.
+        LastEnqueuedOffset:
+          type: string
+          readOnly: true
+          description: |
+            Offset of the last enqueued event. Returned from api-version 2015-01.
+        LastEnqueuedTimeUtc:
+          type: string
+          readOnly: true
+          description: |
+            UTC time at which the last event was enqueued. Returned from
+            api-version 2015-01.
+
+    RevokedPublisherDescription:
+      type: object
+      description: |
+        Description of a revoked publisher. `Name` is the only documented
+        property: it is what the caller supplies when revoking, and what the
+        service returns.
+      xml:
+        name: RevokedPublisherDescription
+        namespace: http://schemas.microsoft.com/netservices/2010/10/servicebus/connect
+      required:
+        - Name
+      properties:
+        Name:
+          type: string
+          description: The name (ID) of the revoked publisher.
+
+    ErrorResponse:
+      description: |
+        Error returned by the Event Hubs service. Microsoft documents the body
+        as containing an error code and an error message; the exact wire format
+        varies by operation and failure condition.
+      oneOf:
+        - type: object
+          additionalProperties: true
+          properties:
+            code:
+              type:
+                - string
+                - integer
+            detail:
+              type: string
+            message:
+              type: string
+        - type: string
+
+  securitySchemes:
+
+    sasToken:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: |
+        Shared Access Signature authorization header.
+
+        Format:
+        `SharedAccessSignature sr=<NAMESPACE>.servicebus.windows.net&sig=<SIGNATURE>&se=<EXPIRY>&skn=<KEY_NAME>`
+
+    bearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Microsoft Entra ID (Azure AD) JWT access token.
+        Send as `Authorization: Bearer <token>`.

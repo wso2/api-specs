@@ -26,6 +26,40 @@
   "produces": [
     "application/json"
   ],
+  "securityDefinitions": {
+    "azure_auth": {
+      "type": "oauth2",
+      "description": "Microsoft Entra ID OAuth 2.0, delegated access on behalf of a signed-in user through the authorization-code flow. Request the https://vault.azure.net/user_impersonation scope, with offline_access to receive a refresh token. Replace 'common' in the URLs with a tenant ID or domain to restrict sign-in to a single tenant.",
+      "flow": "accessCode",
+      "authorizationUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+      "scopes": {
+        "https://vault.azure.net/user_impersonation": "Access Azure Key Vault as the signed-in user",
+        "offline_access": "Receive a refresh token"
+      }
+    },
+    "azure_auth_app": {
+      "type": "oauth2",
+      "description": "Microsoft Entra ID OAuth 2.0, app-only access through the client-credentials flow with the https://vault.azure.net/.default scope. Replace 'common' in the token URL with a tenant ID or domain, since the client-credentials flow requires one.",
+      "flow": "application",
+      "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+      "scopes": {
+        "https://vault.azure.net/.default": "Access Azure Key Vault with the permissions granted to the application"
+      }
+    }
+  },
+  "security": [
+    {
+      "azure_auth": [
+        "https://vault.azure.net/user_impersonation"
+      ]
+    },
+    {
+      "azure_auth_app": [
+        "https://vault.azure.net/.default"
+      ]
+    }
+  ],
   "paths": {
     "/keys/{key-name}/create": {
       "post": {
@@ -2740,6 +2774,7 @@
           "Storage"
         ],
         "operationId": "GetStorageAccounts",
+        "summary": "List storage accounts managed by the specified key vault.",
         "description": "List storage accounts managed by the specified key vault. This operation requires the storage/list permission.",
         "parameters": [
           {
@@ -3039,6 +3074,7 @@
           "Storage"
         ],
         "operationId": "DeleteStorageAccount",
+        "summary": "Deletes a storage account.",
         "description": "Deletes a storage account. This operation requires the storage/delete permission.",
         "parameters": [
           {
@@ -3078,6 +3114,7 @@
           "Storage"
         ],
         "operationId": "GetStorageAccount",
+        "summary": "Gets information about a specified storage account.",
         "description": "Gets information about a specified storage account. This operation requires the storage/get permission.",
         "parameters": [
           {
@@ -3117,6 +3154,7 @@
           "Storage"
         ],
         "operationId": "SetStorageAccount",
+        "summary": "Creates or updates a new storage account.",
         "description": "Creates or updates a new storage account. This operation requires the storage/set permission.",
         "parameters": [
           {
@@ -3166,6 +3204,7 @@
           "Storage"
         ],
         "operationId": "UpdateStorageAccount",
+        "summary": "Updates the specified attributes associated with the given storage account.",
         "description": "Updates the specified attributes associated with the given storage account. This operation requires the storage/set/update permission.",
         "parameters": [
           {
@@ -3217,6 +3256,7 @@
           "Storage"
         ],
         "operationId": "RegenerateStorageAccountKey",
+        "summary": "Regenerates the specified key value for the given storage account.",
         "description": "Regenerates the specified key value for the given storage account. This operation requires the storage/regeneratekey permission.",
         "parameters": [
           {
@@ -3268,6 +3308,7 @@
           "Storage"
         ],
         "operationId": "GetSasDefinitions",
+        "summary": "List storage SAS definitions for the given storage account.",
         "description": "List storage SAS definitions for the given storage account. This operation requires the storage/listsas permission.",
         "parameters": [
           {
@@ -3477,6 +3518,7 @@
           "Storage"
         ],
         "operationId": "DeleteSasDefinition",
+        "summary": "Deletes a SAS definition from a specified storage account.",
         "description": "Deletes a SAS definition from a specified storage account. This operation requires the storage/deletesas permission.",
         "parameters": [
           {
@@ -3524,6 +3566,7 @@
           "Storage"
         ],
         "operationId": "GetSasDefinition",
+        "summary": "Gets information about a SAS definition for the specified storage account.",
         "description": "Gets information about a SAS definition for the specified storage account. This operation requires the storage/getsas permission.",
         "parameters": [
           {
@@ -3571,6 +3614,7 @@
           "Storage"
         ],
         "operationId": "SetSasDefinition",
+        "summary": "Creates or updates a new SAS definition for the specified storage account.",
         "description": "Creates or updates a new SAS definition for the specified storage account. This operation requires the storage/setsas permission.",
         "parameters": [
           {
@@ -3628,6 +3672,7 @@
           "Storage"
         ],
         "operationId": "UpdateSasDefinition",
+        "summary": "Updates the specified attributes associated with the given SAS definition.",
         "description": "Updates the specified attributes associated with the given SAS definition. This operation requires the storage/setsas permission.",
         "parameters": [
           {
@@ -3764,7 +3809,8 @@
           "items": {
             "type": "string",
             "description": "Supported key operations."
-          }
+          },
+          "description": "Supported key operations."
         },
         "n": {
           "type": "string",
@@ -3869,9 +3915,10 @@
       "allOf": [
         {
           "$ref": "#/definitions/Attributes"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryLevel": {
           "type": "string",
           "description": "Reflects the deletion recovery level currently in effect for keys in the current vault. If it contains 'Purgeable' the key can be permanently deleted by a privileged user; otherwise, only the system can purge the key, at the end of the retention interval.",
@@ -3888,17 +3935,27 @@
           "readOnly": true,
           "x-nullable": false
         }
-      },
+      }
+        }
+      ],
       "description": "The attributes of a key managed by the key vault service."
     },
     "KeyBundle": {
       "properties": {
         "key": {
-          "$ref": "#/definitions/JsonWebKey",
+          "allOf": [
+            {
+              "$ref": "#/definitions/JsonWebKey"
+            }
+          ],
           "description": "The Json web key."
         },
         "attributes": {
-          "$ref": "#/definitions/KeyAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/KeyAttributes"
+            }
+          ],
           "description": "The key management attributes."
         },
         "tags": {
@@ -3923,7 +3980,11 @@
           "description": "Key identifier."
         },
         "attributes": {
-          "$ref": "#/definitions/KeyAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/KeyAttributes"
+            }
+          ],
           "description": "The key management attributes."
         },
         "tags": {
@@ -3945,9 +4006,10 @@
       "allOf": [
         {
           "$ref": "#/definitions/KeyBundle"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryId": {
           "type": "string",
           "description": "The url of the recovery object, used to identify and recover the deleted key."
@@ -3964,16 +4026,19 @@
           "readOnly": true,
           "description": "The time when the key was deleted, in UTC"
         }
-      },
+      }
+        }
+      ],
       "description": "A DeletedKeyBundle consisting of a WebKey plus its Attributes and deletion info"
     },
     "DeletedKeyItem": {
       "allOf": [
         {
           "$ref": "#/definitions/KeyItem"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryId": {
           "type": "string",
           "description": "The url of the recovery object, used to identify and recover the deleted key."
@@ -3990,7 +4055,9 @@
           "readOnly": true,
           "description": "The time when the key was deleted, in UTC"
         }
-      },
+      }
+        }
+      ],
       "description": "The deleted key item containing the deleted key metadata and information about deletion."
     },
     "SecretBundle": {
@@ -4008,7 +4075,11 @@
           "description": "The content type of the secret."
         },
         "attributes": {
-          "$ref": "#/definitions/SecretAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/SecretAttributes"
+            }
+          ],
           "description": "The secret management attributes."
         },
         "tags": {
@@ -4038,7 +4109,11 @@
           "description": "Secret identifier."
         },
         "attributes": {
-          "$ref": "#/definitions/SecretAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/SecretAttributes"
+            }
+          ],
           "description": "The secret management attributes."
         },
         "tags": {
@@ -4064,9 +4139,10 @@
       "allOf": [
         {
           "$ref": "#/definitions/SecretBundle"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryId": {
           "type": "string",
           "description": "The url of the recovery object, used to identify and recover the deleted secret."
@@ -4083,16 +4159,19 @@
           "readOnly": true,
           "description": "The time when the secret was deleted, in UTC"
         }
-      },
+      }
+        }
+      ],
       "description": "A Deleted Secret consisting of its previous id, attributes and its tags, as well as information on when it will be purged."
     },
     "DeletedSecretItem": {
       "allOf": [
         {
           "$ref": "#/definitions/SecretItem"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryId": {
           "type": "string",
           "description": "The url of the recovery object, used to identify and recover the deleted secret."
@@ -4109,16 +4188,19 @@
           "readOnly": true,
           "description": "The time when the secret was deleted, in UTC"
         }
-      },
+      }
+        }
+      ],
       "description": "The deleted secret item containing metadata about the deleted secret."
     },
     "SecretAttributes": {
       "allOf": [
         {
           "$ref": "#/definitions/Attributes"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryLevel": {
           "type": "string",
           "description": "Reflects the deletion recovery level currently in effect for secrets in the current vault. If it contains 'Purgeable', the secret can be permanently deleted by a privileged user; otherwise, only the system can purge the secret, at the end of the retention interval.",
@@ -4135,7 +4217,9 @@
           "readOnly": true,
           "x-nullable": false
         }
-      },
+      }
+        }
+      ],
       "description": "The secret management attributes."
     },
     "SecretRestoreParameters": {
@@ -4170,9 +4254,10 @@
       "allOf": [
         {
           "$ref": "#/definitions/Attributes"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryLevel": {
           "type": "string",
           "description": "Reflects the deletion recovery level currently in effect for certificates in the current vault. If it contains 'Purgeable', the certificate can be permanently deleted by a privileged user; otherwise, only the system can purge the certificate, at the end of the retention interval.",
@@ -4189,7 +4274,9 @@
           "readOnly": true,
           "x-nullable": false
         }
-      },
+      }
+        }
+      ],
       "description": "The certificate management attributes."
     },
     "CertificateItem": {
@@ -4199,7 +4286,11 @@
           "description": "Certificate identifier."
         },
         "attributes": {
-          "$ref": "#/definitions/CertificateAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificateAttributes"
+            }
+          ],
           "description": "The certificate management attributes."
         },
         "tags": {
@@ -4256,7 +4347,11 @@
           "readOnly": true
         },
         "policy": {
-          "$ref": "#/definitions/CertificatePolicy",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificatePolicy"
+            }
+          ],
           "description": "The management policy.",
           "readOnly": true
         },
@@ -4270,7 +4365,11 @@
           "description": "The content type of the secret."
         },
         "attributes": {
-          "$ref": "#/definitions/CertificateAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificateAttributes"
+            }
+          ],
           "description": "The certificate attributes."
         },
         "tags": {
@@ -4287,9 +4386,10 @@
       "allOf": [
         {
           "$ref": "#/definitions/CertificateBundle"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryId": {
           "type": "string",
           "description": "The url of the recovery object, used to identify and recover the deleted certificate."
@@ -4306,16 +4406,19 @@
           "readOnly": true,
           "description": "The time when the certificate was deleted, in UTC"
         }
-      },
+      }
+        }
+      ],
       "description": "A Deleted Certificate consisting of its previous id, attributes and its tags, as well as information on when it will be purged."
     },
     "DeletedCertificateItem": {
       "allOf": [
         {
           "$ref": "#/definitions/CertificateItem"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryId": {
           "type": "string",
           "description": "The url of the recovery object, used to identify and recover the deleted certificate."
@@ -4332,7 +4435,9 @@
           "readOnly": true,
           "description": "The time when the certificate was deleted, in UTC"
         }
-      },
+      }
+        }
+      ],
       "description": "The deleted certificate item containing metadata about the deleted certificate."
     },
     "CertificateOperation": {
@@ -4344,7 +4449,11 @@
         },
         "issuer": {
           "x-ms-client-name": "IssuerParameters",
-          "$ref": "#/definitions/IssuerParameters",
+          "allOf": [
+            {
+              "$ref": "#/definitions/IssuerParameters"
+            }
+          ],
           "description": "Parameters for the issuer of the X509 component of a certificate."
         },
         "csr": {
@@ -4365,7 +4474,11 @@
           "description": "The status details of the certificate operation."
         },
         "error": {
-          "$ref": "#/definitions/Error",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Error"
+            }
+          ],
           "description": "Error encountered, if any, during the certificate operation."
         },
         "target": {
@@ -4388,17 +4501,29 @@
         },
         "key_props": {
           "x-ms-client-name": "KeyProperties",
-          "$ref": "#/definitions/KeyProperties",
+          "allOf": [
+            {
+              "$ref": "#/definitions/KeyProperties"
+            }
+          ],
           "description": "Properties of the key backing a certificate."
         },
         "secret_props": {
           "x-ms-client-name": "SecretProperties",
-          "$ref": "#/definitions/SecretProperties",
+          "allOf": [
+            {
+              "$ref": "#/definitions/SecretProperties"
+            }
+          ],
           "description": "Properties of the secret backing a certificate."
         },
         "x509_props": {
           "x-ms-client-name": "X509CertificateProperties",
-          "$ref": "#/definitions/X509CertificateProperties",
+          "allOf": [
+            {
+              "$ref": "#/definitions/X509CertificateProperties"
+            }
+          ],
           "description": "Properties of the X509 component of a certificate."
         },
         "lifetime_actions": {
@@ -4410,11 +4535,19 @@
         },
         "issuer": {
           "x-ms-client-name": "IssuerParameters",
-          "$ref": "#/definitions/IssuerParameters",
+          "allOf": [
+            {
+              "$ref": "#/definitions/IssuerParameters"
+            }
+          ],
           "description": "Parameters for the issuer of the X509 component of a certificate."
         },
         "attributes": {
-          "$ref": "#/definitions/CertificateAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificateAttributes"
+            }
+          ],
           "description": "The certificate attributes."
         }
       },
@@ -4493,7 +4626,11 @@
         },
         "sans": {
           "x-ms-client-name": "SubjectAlternativeNames",
-          "$ref": "#/definitions/SubjectAlternativeNames",
+          "allOf": [
+            {
+              "$ref": "#/definitions/SubjectAlternativeNames"
+            }
+          ],
           "description": "The subject alternative names."
         },
         "key_usage": {
@@ -4550,11 +4687,19 @@
     "LifetimeAction": {
       "properties": {
         "trigger": {
-          "$ref": "#/definitions/Trigger",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Trigger"
+            }
+          ],
           "description": "The condition that will execute the action."
         },
         "action": {
-          "$ref": "#/definitions/Action",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Action"
+            }
+          ],
           "description": "The action that will be executed."
         }
       },
@@ -4632,16 +4777,28 @@
           "description": "The issuer provider."
         },
         "credentials": {
-          "$ref": "#/definitions/IssuerCredentials",
+          "allOf": [
+            {
+              "$ref": "#/definitions/IssuerCredentials"
+            }
+          ],
           "description": "The credentials to be used for the issuer."
         },
         "org_details": {
           "x-ms-client-name": "OrganizationDetails",
-          "$ref": "#/definitions/OrganizationDetails",
+          "allOf": [
+            {
+              "$ref": "#/definitions/OrganizationDetails"
+            }
+          ],
           "description": "Details of the organization as provided to the issuer."
         },
         "attributes": {
-          "$ref": "#/definitions/IssuerAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/IssuerAttributes"
+            }
+          ],
           "description": "Attributes of the issuer object."
         }
       },
@@ -4706,7 +4863,7 @@
         },
         "last_name": {
           "type": "string",
-          "description": "Last name."
+          "description": "Last name of the administrator."
         },
         "email": {
           "x-ms-client-name": "EmailAddress",
@@ -4747,7 +4904,7 @@
         },
         "name": {
           "type": "string",
-          "description": "Name."
+          "description": "Name of the contact."
         },
         "phone": {
           "type": "string",
@@ -4796,11 +4953,17 @@
               "name": "JsonWebKeyOperation",
               "modelAsString": true
             }
-          }
+          },
+          "description": "JSON web key operations permitted on the key."
         },
         "attributes": {
           "x-ms-client-name": "keyAttributes",
-          "$ref": "#/definitions/KeyAttributes"
+          "allOf": [
+            {
+              "$ref": "#/definitions/KeyAttributes"
+            }
+          ],
+          "description": "The attributes of the key to create."
         },
         "tags": {
           "type": "object",
@@ -4837,12 +5000,20 @@
           "description": "Whether to import as a hardware key (HSM) or software key."
         },
         "key": {
-          "$ref": "#/definitions/JsonWebKey",
+          "allOf": [
+            {
+              "$ref": "#/definitions/JsonWebKey"
+            }
+          ],
           "description": "The Json web key"
         },
         "attributes": {
           "x-ms-client-name": "keyAttributes",
-          "$ref": "#/definitions/KeyAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/KeyAttributes"
+            }
+          ],
           "description": "The key management attributes."
         },
         "tags": {
@@ -4877,7 +5048,8 @@
         },
         "value": {
           "type": "string",
-          "format": "base64url"
+          "format": "base64url",
+          "description": "The data to be encrypted, decrypted, wrapped or unwrapped, as a base64url-encoded value."
         }
       },
       "description": "The key operations parameters.",
@@ -4959,7 +5131,8 @@
         },
         "value": {
           "type": "string",
-          "format": "base64url"
+          "format": "base64url",
+          "description": "The digest to be signed, as a base64url-encoded value."
         }
       },
       "description": "The key operations parameters.",
@@ -5035,7 +5208,12 @@
         },
         "attributes": {
           "x-ms-client-name": "keyAttributes",
-          "$ref": "#/definitions/KeyAttributes"
+          "allOf": [
+            {
+              "$ref": "#/definitions/KeyAttributes"
+            }
+          ],
+          "description": "The attributes of the key to update."
         },
         "tags": {
           "type": "object",
@@ -5080,7 +5258,11 @@
         },
         "attributes": {
           "x-ms-client-name": "secretAttributes",
-          "$ref": "#/definitions/SecretAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/SecretAttributes"
+            }
+          ],
           "description": "The secret management attributes."
         }
       },
@@ -5097,7 +5279,11 @@
         },
         "attributes": {
           "x-ms-client-name": "secretAttributes",
-          "$ref": "#/definitions/SecretAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/SecretAttributes"
+            }
+          ],
           "description": "The secret management attributes."
         },
         "tags": {
@@ -5114,12 +5300,20 @@
       "properties": {
         "policy": {
           "x-ms-client-name": "CertificatePolicy",
-          "$ref": "#/definitions/CertificatePolicy",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificatePolicy"
+            }
+          ],
           "description": "The management policy for the certificate."
         },
         "attributes": {
           "x-ms-client-name": "CertificateAttributes",
-          "$ref": "#/definitions/CertificateAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificateAttributes"
+            }
+          ],
           "description": "The attributes of the certificate (optional)."
         },
         "tags": {
@@ -5146,12 +5340,20 @@
         },
         "policy": {
           "x-ms-client-name": "CertificatePolicy",
-          "$ref": "#/definitions/CertificatePolicy",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificatePolicy"
+            }
+          ],
           "description": "The management policy for the certificate."
         },
         "attributes": {
           "x-ms-client-name": "CertificateAttributes",
-          "$ref": "#/definitions/CertificateAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificateAttributes"
+            }
+          ],
           "description": "The attributes of the certificate (optional)."
         },
         "tags": {
@@ -5171,12 +5373,20 @@
       "properties": {
         "policy": {
           "x-ms-client-name": "CertificatePolicy",
-          "$ref": "#/definitions/CertificatePolicy",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificatePolicy"
+            }
+          ],
           "description": "The management policy for the certificate."
         },
         "attributes": {
           "x-ms-client-name": "CertificateAttributes",
-          "$ref": "#/definitions/CertificateAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificateAttributes"
+            }
+          ],
           "description": "The attributes of the certificate (optional)."
         },
         "tags": {
@@ -5202,7 +5412,11 @@
         },
         "attributes": {
           "x-ms-client-name": "CertificateAttributes",
-          "$ref": "#/definitions/CertificateAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificateAttributes"
+            }
+          ],
           "description": "The attributes of the certificate (optional)."
         },
         "tags": {
@@ -5225,16 +5439,28 @@
           "description": "The issuer provider."
         },
         "credentials": {
-          "$ref": "#/definitions/IssuerCredentials",
+          "allOf": [
+            {
+              "$ref": "#/definitions/IssuerCredentials"
+            }
+          ],
           "description": "The credentials to be used for the issuer."
         },
         "org_details": {
           "x-ms-client-name": "OrganizationDetails",
-          "$ref": "#/definitions/OrganizationDetails",
+          "allOf": [
+            {
+              "$ref": "#/definitions/OrganizationDetails"
+            }
+          ],
           "description": "Details of the organization as provided to the issuer."
         },
         "attributes": {
-          "$ref": "#/definitions/IssuerAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/IssuerAttributes"
+            }
+          ],
           "description": "Attributes of the issuer object."
         }
       },
@@ -5250,16 +5476,28 @@
           "description": "The issuer provider."
         },
         "credentials": {
-          "$ref": "#/definitions/IssuerCredentials",
+          "allOf": [
+            {
+              "$ref": "#/definitions/IssuerCredentials"
+            }
+          ],
           "description": "The credentials to be used for the issuer."
         },
         "org_details": {
           "x-ms-client-name": "OrganizationDetails",
-          "$ref": "#/definitions/OrganizationDetails",
+          "allOf": [
+            {
+              "$ref": "#/definitions/OrganizationDetails"
+            }
+          ],
           "description": "Details of the organization as provided to the issuer."
         },
         "attributes": {
-          "$ref": "#/definitions/IssuerAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/IssuerAttributes"
+            }
+          ],
           "description": "Attributes of the issuer object."
         }
       },
@@ -5288,7 +5526,8 @@
           "x-ms-client-name": "result",
           "type": "string",
           "format": "base64url",
-          "readOnly": true
+          "readOnly": true,
+          "description": "The result of the key operation, as a base64url-encoded value."
         }
       },
       "description": "The key operation result."
@@ -5537,7 +5776,11 @@
           "readOnly": true
         },
         "attributes": {
-          "$ref": "#/definitions/StorageAccountAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/StorageAccountAttributes"
+            }
+          ],
           "description": "The storage account attributes.",
           "readOnly": true
         },
@@ -5556,9 +5799,10 @@
       "allOf": [
         {
           "$ref": "#/definitions/StorageBundle"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryId": {
           "type": "string",
           "description": "The url of the recovery object, used to identify and recover the deleted storage account."
@@ -5575,7 +5819,9 @@
           "readOnly": true,
           "description": "The time when the storage account was deleted, in UTC"
         }
-      },
+      }
+        }
+      ],
       "description": "A deleted storage account bundle consisting of its previous id, attributes and its tags, as well as information on when it will be purged."
     },
     "StorageAccountCreateParameters": {
@@ -5598,7 +5844,11 @@
         },
         "attributes": {
           "x-ms-client-name": "StorageAccountAttributes",
-          "$ref": "#/definitions/StorageAccountAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/StorageAccountAttributes"
+            }
+          ],
           "description": "The attributes of the storage account."
         },
         "tags": {
@@ -5632,7 +5882,11 @@
         },
         "attributes": {
           "x-ms-client-name": "StorageAccountAttributes",
-          "$ref": "#/definitions/StorageAccountAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/StorageAccountAttributes"
+            }
+          ],
           "description": "The attributes of the storage account."
         },
         "tags": {
@@ -5670,7 +5924,11 @@
           "readOnly": true
         },
         "attributes": {
-          "$ref": "#/definitions/StorageAccountAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/StorageAccountAttributes"
+            }
+          ],
           "description": "The storage account management attributes.",
           "readOnly": true
         },
@@ -5689,9 +5947,10 @@
       "allOf": [
         {
           "$ref": "#/definitions/StorageAccountItem"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryId": {
           "type": "string",
           "description": "The url of the recovery object, used to identify and recover the deleted storage account."
@@ -5708,7 +5967,9 @@
           "readOnly": true,
           "description": "The time when the storage account was deleted, in UTC"
         }
-      },
+      }
+        }
+      ],
       "description": "The deleted storage account item containing metadata about the deleted storage account."
     },
     "StorageListResult": {
@@ -5821,7 +6082,11 @@
           "readOnly": true
         },
         "attributes": {
-          "$ref": "#/definitions/SasDefinitionAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/SasDefinitionAttributes"
+            }
+          ],
           "description": "The SAS definition attributes.",
           "readOnly": true
         },
@@ -5840,9 +6105,10 @@
       "allOf": [
         {
           "$ref": "#/definitions/SasDefinitionBundle"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryId": {
           "type": "string",
           "description": "The url of the recovery object, used to identify and recover the deleted SAS definition."
@@ -5859,7 +6125,9 @@
           "readOnly": true,
           "description": "The time when the SAS definition was deleted, in UTC"
         }
-      },
+      }
+        }
+      ],
       "description": "A deleted SAS definition bundle consisting of its previous id, attributes and its tags, as well as information on when it will be purged."
     },
     "SasDefinitionItem": {
@@ -5876,7 +6144,11 @@
           "readOnly": true
         },
         "attributes": {
-          "$ref": "#/definitions/SasDefinitionAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/SasDefinitionAttributes"
+            }
+          ],
           "description": "The SAS definition management attributes.",
           "readOnly": true
         },
@@ -5895,9 +6167,10 @@
       "allOf": [
         {
           "$ref": "#/definitions/SasDefinitionItem"
-        }
-      ],
-      "properties": {
+        },
+        {
+          "type": "object",
+          "properties": {
         "recoveryId": {
           "type": "string",
           "description": "The url of the recovery object, used to identify and recover the deleted SAS definition."
@@ -5914,7 +6187,9 @@
           "readOnly": true,
           "description": "The time when the SAS definition was deleted, in UTC"
         }
-      },
+      }
+        }
+      ],
       "description": "The deleted SAS definition item containing metadata about the deleted SAS definition."
     },
     "SasDefinitionListResult": {
@@ -5977,7 +6252,11 @@
         },
         "attributes": {
           "x-ms-client-name": "SasDefinitionAttributes",
-          "$ref": "#/definitions/SasDefinitionAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/SasDefinitionAttributes"
+            }
+          ],
           "description": "The attributes of the SAS definition."
         },
         "tags": {
@@ -6019,7 +6298,11 @@
         },
         "attributes": {
           "x-ms-client-name": "SasDefinitionAttributes",
-          "$ref": "#/definitions/SasDefinitionAttributes",
+          "allOf": [
+            {
+              "$ref": "#/definitions/SasDefinitionAttributes"
+            }
+          ],
           "description": "The attributes of the SAS definition."
         },
         "tags": {
@@ -6036,7 +6319,12 @@
       "properties": {
         "error": {
           "readOnly": true,
-          "$ref": "#/definitions/Error"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Error"
+            }
+          ],
+          "description": "The Key Vault server error."
         }
       },
       "description": "The key vault error exception."
@@ -6056,7 +6344,12 @@
         "innererror": {
           "x-ms-client-name": "innerError",
           "readOnly": true,
-          "$ref": "#/definitions/Error"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Error"
+            }
+          ],
+          "description": "The inner error, containing a more specific error code, if any."
         }
       },
       "description": "The key vault server error."

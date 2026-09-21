@@ -218,14 +218,35 @@
             }
           }
         }
-      },
-      "oauth2ClientSecret": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "Authorization"
       }
     },
     "schemas": {
+      "CommonBoolean": {
+        "description": "A boolean field: true or false.",
+        "type": "boolean"
+      },
+      "CommonNumber": {
+        "description": "A number with up to 5 decimal places, represented by a String",
+        "type": "string",
+        "pattern": "^-?[0-9]*(\\.[0-9]{0,5})?$",
+        "not": {
+          "enum": [
+            "-",
+            ".",
+            ""
+          ]
+        }
+      },
+      "CommonPhoneNumber": {
+        "description": "A phone number in the standard E.164 format.",
+        "type": "string",
+        "pattern": "^\\+[1-9][0-9]{1,14}$"
+      },
+      "CommonString": {
+        "description": "A String with maximum length of 1000.",
+        "type": "string",
+        "maxLength": 1000
+      },
       "ACHDetails": {
         "type": "object",
         "description": "ACH-specific details about `BANK_ACCOUNT` type payments with the `transfer_type` of `ACH`.",
@@ -3096,7 +3117,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:favorite-shampoo",
               "name": "Favorite Shampoo",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-04-21T21:40:49Z",
               "version": 1,
@@ -3160,7 +3181,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:favorite-shampoo",
               "name": "Favorite Shampoo",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-04-27T11:31:29Z",
               "version": 3,
@@ -3223,7 +3244,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:favorite-shampoo",
               "name": "Favorite Shampoo",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-04-26T01:22:29Z",
               "version": 2,
@@ -3286,7 +3307,7 @@
               "key": "sq0idp-BushoY39o1X-GPxRRUWc0A:party-size",
               "name": "Party Size",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+                "$ref": "#/components/schemas/CommonNumber"
               },
               "updated_at": "2022-04-21T21:40:49Z",
               "version": 1,
@@ -3350,7 +3371,7 @@
               "key": "sq0idp-BushoY39o1X-GPxRRUWc0A:party-size",
               "name": "Party Size",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+                "$ref": "#/components/schemas/CommonNumber"
               },
               "updated_at": "2022-04-27T11:31:29Z",
               "version": 3,
@@ -3413,7 +3434,7 @@
               "key": "sq0idp-BushoY39o1X-GPxRRUWc0A:party-size",
               "name": "Party Size",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+                "$ref": "#/components/schemas/CommonNumber"
               },
               "updated_at": "2022-04-26T01:22:29Z",
               "version": 2,
@@ -14691,7 +14712,7 @@
             "key": "favoriteShampoo",
             "name": "Favorite Shampoo",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2022-11-16T15:27:30Z",
             "version": 1,
@@ -15399,7 +15420,7 @@
             "key": "favoritemovie",
             "name": "Favorite Movie",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "visibility": "VISIBILITY_HIDDEN"
           }
@@ -15429,7 +15450,7 @@
             "key": "favoritemovie",
             "name": "Favorite Movie",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2022-04-26T15:27:30Z",
             "version": 1,
@@ -16278,7 +16299,7 @@
             "key": "bestseller",
             "name": "Bestseller",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "visibility": "VISIBILITY_READ_WRITE_VALUES"
           }
@@ -16308,7 +16329,7 @@
             "key": "bestseller",
             "name": "Bestseller",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2022-12-02T19:06:36.559Z",
             "version": 1,
@@ -16636,7 +16657,7 @@
             "key": "alternative_seller_name",
             "name": "Alternative Merchant Name",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "visibility": "VISIBILITY_READ_ONLY"
           }
@@ -16666,7 +16687,7 @@
             "key": "alternative_seller_name",
             "name": "Alternative Merchant Name",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2023-05-05T19:06:36.559Z",
             "version": 1,
@@ -16699,7 +16720,7 @@
             "key": "cover-count",
             "name": "Cover count",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+              "$ref": "#/components/schemas/CommonNumber"
             },
             "visibility": "VISIBILITY_READ_WRITE_VALUES"
           },
@@ -16730,7 +16751,7 @@
             "key": "cover-count",
             "name": "Cover count",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+              "$ref": "#/components/schemas/CommonNumber"
             },
             "updated_at": "2022-10-06T16:53:23.141Z",
             "version": 1,
@@ -17295,13 +17316,6 @@
           "app_fee_money": {
             "$ref": "#/components/schemas/Money",
             "description": "The amount of money that the developer is taking as a fee\nfor facilitating the payment on behalf of the seller.\n\nThe amount cannot be more than 90% of the total amount of the payment.\n\nThe amount must be specified in the smallest denomination of the applicable currency\n(for example, US dollar amounts are specified in cents). For more information, see\n[Working with Monetary Amounts](https://developer.squareup.com/docs/build-basics/working-with-monetary-amounts).\n\nThe fee currency code must match the currency associated with the seller\nthat is accepting the payment. The application must be from a developer\naccount in the same country and using the same currency code as the seller.\n\nFor more information about the application fee scenario, see\n[Take Payments and Collect Fees](https://developer.squareup.com/docs/payments-api/take-payments-and-collect-fees).\n\nTo set this field, `PAYMENTS_WRITE_ADDITIONAL_RECIPIENTS` OAuth permission is required.\nFor more information, see [Permissions](https://developer.squareup.com/docs/payments-api/take-payments-and-collect-fees#permissions)."
-          },
-          "app_fee_allocations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AppFeeAllocation"
-            },
-            "description": "Details pertaining to recipients of the application fee. The sum of the amounts in the\napp_fee_allocations must equal the app_fee_money amount, if present. If populated, an\nallocation must be present for every party that expects to receive a portion of the application\nfee, including the application developer."
           },
           "delay_duration": {
             "type": "string",
@@ -20177,7 +20191,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:favorite-drink",
               "name": "Favorite Drink",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-04-21T21:40:49Z",
               "version": 1,
@@ -20316,7 +20330,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:favorite-drink",
               "name": "Favorite Drink",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-04-27T11:31:29Z",
               "version": 3,
@@ -20459,7 +20473,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:favorite-drink",
               "name": "Favorite Drink",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-04-21T21:40:49Z",
               "version": 1,
@@ -20522,7 +20536,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:favorite-drink",
               "name": "Favorite Drink",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-04-27T11:31:29Z",
               "version": 3,
@@ -20584,7 +20598,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:favorite-drink",
               "name": "Favorite Drink",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-04-26T01:22:29Z",
               "version": 2,
@@ -20646,7 +20660,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:favorite-drink",
               "name": "Favorite Drink",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-04-26T01:22:29Z",
               "version": 2,
@@ -33393,7 +33407,7 @@
               "key": "favoriteShampoo",
               "name": "Favorite shampoo",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-11-16T15:39:38Z",
               "version": 3,
@@ -33405,7 +33419,7 @@
               "key": "partySize",
               "name": "Party size",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+                "$ref": "#/components/schemas/CommonNumber"
               },
               "updated_at": "2022-11-16T15:49:05Z",
               "version": 1,
@@ -33908,7 +33922,7 @@
               "key": "favoritemovie",
               "name": "Favorite Movie",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-04-26T15:39:38Z",
               "version": 3,
@@ -33920,7 +33934,7 @@
               "key": "ownsmovie",
               "name": "Owns Movie",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Boolean"
+                "$ref": "#/components/schemas/CommonBoolean"
               },
               "updated_at": "2022-04-26T15:49:05Z",
               "version": 1,
@@ -35047,7 +35061,7 @@
               "key": "phone-number",
               "name": "phone number",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.PhoneNumber"
+                "$ref": "#/components/schemas/CommonPhoneNumber"
               },
               "updated_at": "2022-12-02T19:50:21.832Z",
               "version": 1,
@@ -35059,7 +35073,7 @@
               "key": "bestseller",
               "name": "Bestseller",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-12-03T10:17:52.341Z",
               "version": 4,
@@ -35388,7 +35402,7 @@
               "key": "has_seen_tutorial",
               "name": "NAME",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Boolean"
+                "$ref": "#/components/schemas/CommonBoolean"
               },
               "updated_at": "2023-05-05T16:50:21.832Z",
               "version": 1,
@@ -35400,7 +35414,7 @@
               "key": "alternative_seller_name",
               "name": "Alternative Merchant Name",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2023-05-05T10:17:52.341Z",
               "version": 4,
@@ -35529,7 +35543,7 @@
               "key": "cover-count",
               "name": "Cover count",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+                "$ref": "#/components/schemas/CommonNumber"
               },
               "updated_at": "2022-11-16T18:03:44.051Z",
               "version": 1,
@@ -35541,7 +35555,7 @@
               "key": "seat-number",
               "name": "Seat number",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+                "$ref": "#/components/schemas/CommonNumber"
               },
               "updated_at": "2022-11-16T18:04:32.059Z",
               "version": 1,
@@ -35553,7 +35567,7 @@
               "key": "table-number",
               "name": "Table number",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+                "$ref": "#/components/schemas/CommonNumber"
               },
               "updated_at": "2022-11-16T18:04:21.912Z",
               "version": 1,
@@ -36790,7 +36804,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:region-located",
               "name": "Region Location",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-11-26T21:40:49Z",
               "version": 1,
@@ -36853,7 +36867,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:region-located",
               "name": "Region Location",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-11-27T11:31:29Z",
               "version": 3,
@@ -36915,7 +36929,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:region-located",
               "name": "Operating Region",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-11-26T01:22:29Z",
               "version": 2,
@@ -36977,7 +36991,7 @@
               "key": "sq0idp-BushoY39o1X-GPxRRUWc0A:square-ft",
               "name": "Square Footage",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+                "$ref": "#/components/schemas/CommonNumber"
               },
               "updated_at": "2022-04-21T21:40:49Z",
               "version": 1,
@@ -37040,7 +37054,7 @@
               "key": "sq0idp-BushoY39o1X-GPxRRUWc0A:square-ft",
               "name": "Facility Square Footage",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+                "$ref": "#/components/schemas/CommonNumber"
               },
               "updated_at": "2022-04-27T11:31:29Z",
               "version": 3,
@@ -37102,7 +37116,7 @@
               "key": "sq0idp-BushoY39o1X-GPxRRUWc0A:square-ft",
               "name": "Facility Square Footage",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+                "$ref": "#/components/schemas/CommonNumber"
               },
               "updated_at": "2022-04-26T01:22:29Z",
               "version": 2,
@@ -40212,7 +40226,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:has_seen_tutorial",
               "name": "Seen tutorial Screen",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Boolean"
+                "$ref": "#/components/schemas/CommonBoolean"
               },
               "updated_at": "2022-01-26T21:40:49Z",
               "version": 1,
@@ -40275,7 +40289,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:has_seen_tutorial",
               "name": "Seen tutorial screen",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Boolean"
+                "$ref": "#/components/schemas/CommonBoolean"
               },
               "updated_at": "2022-01-27T11:31:29Z",
               "version": 3,
@@ -40337,7 +40351,7 @@
               "key": "sq0idp-LJ1Kr4Iim0hGDvAwrv8HIB:has_seen_tutorial",
               "name": "Seen tutorial screen",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Boolean"
+                "$ref": "#/components/schemas/CommonBoolean"
               },
               "updated_at": "2022-01-26T01:22:29Z",
               "version": 2,
@@ -40399,7 +40413,7 @@
               "key": "sq0idp-BushoY39o1X-GPxRRUWc0A:express_shipping_enabled",
               "name": "Ships Quickly",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Boolean"
+                "$ref": "#/components/schemas/CommonBoolean"
               },
               "updated_at": "2022-02-21T21:40:49Z",
               "version": 1,
@@ -40462,7 +40476,7 @@
               "key": "sq0idp-BushoY39o1X-GPxRRUWc0A:express_shipping_enabled",
               "name": "Provides 2 day shipping",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Boolean"
+                "$ref": "#/components/schemas/CommonBoolean"
               },
               "updated_at": "2022-02-27T11:31:29Z",
               "version": 3,
@@ -40524,7 +40538,7 @@
               "key": "sq0idp-BushoY39o1X-GPxRRUWc0A:express_shipping_enabled",
               "name": "Provides 2 day shipping",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Boolean"
+                "$ref": "#/components/schemas/CommonBoolean"
               },
               "updated_at": "2022-02-26T01:22:29Z",
               "version": 2,
@@ -41659,7 +41673,7 @@
               "key": "sq0ids-tr5sCkWm3b9X9MkpAvJ42A:table-number",
               "name": "Table Number",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-11-09T20:59:17.185Z",
               "version": 1,
@@ -41722,7 +41736,7 @@
               "key": "sq0ids-tr5sCkWm3b9X9MkpAvJ42A:table-number",
               "name": "Table Number",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-11-09T20:56:14.351Z",
               "version": 1,
@@ -41784,7 +41798,7 @@
               "key": "sq0ids-tr5sCkWm3b9X9MkpAvJ42A:table-number",
               "name": "Table Number",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-11-09T21:25:45.592Z",
               "version": 2,
@@ -41846,7 +41860,7 @@
               "key": "sq0ids-tr5sCkWm3b9X9MkpAvJ42A:table-number",
               "name": "Table Number",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-11-09T20:59:17.185Z",
               "version": 1,
@@ -41909,7 +41923,7 @@
               "key": "sq0ids-tr5sCkWm3b9X9MkpAvJ42A:table-number",
               "name": "Table Number",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-11-09T20:56:14.351Z",
               "version": 1,
@@ -41971,7 +41985,7 @@
               "key": "sq0ids-tr5sCkWm3b9X9MkpAvJ42A:table-number",
               "name": "Table Number",
               "schema": {
-                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+                "$ref": "#/components/schemas/CommonString"
               },
               "updated_at": "2022-11-09T21:25:45.592Z",
               "version": 2,
@@ -44549,14 +44563,6 @@
             "description": "The amount the developer is taking as a fee for facilitating the payment on behalf\nof the seller. This amount is specified in the smallest denomination of the applicable currency\n(for example, US dollar amounts are specified in cents). For more information,\nsee [Take Payments and Collect Fees](https://developer.squareup.com/docs/payments-api/take-payments-and-collect-fees).\n\nThe amount cannot be more than 90% of the `total_money` value.\n\nTo set this field, `PAYMENTS_WRITE_ADDITIONAL_RECIPIENTS` OAuth permission is required.\nFor more information, see [Permissions](https://developer.squareup.com/docs/payments-api/take-payments-and-collect-fees#permissions).",
             "nullable": true
           },
-          "app_fee_allocations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AppFeeAllocation"
-            },
-            "description": "Details pertaining to recipients of the application fee.",
-            "nullable": true
-          },
           "approved_money": {
             "$ref": "#/components/schemas/Money",
             "description": "The amount of money approved for this payment. This value may change if Square chooses to\nobtain reauthorization as part of a call to [UpdatePayment](api-endpoint:Payments-UpdatePayment).",
@@ -44755,11 +44761,6 @@
           "application_details": {
             "$ref": "#/components/schemas/ApplicationDetails",
             "description": "Details about the application that took the payment.",
-            "readOnly": true
-          },
-          "buyer_currency_exchange": {
-            "$ref": "#/components/schemas/CurrencyExchange",
-            "description": "Details about the currency exchange for payments where the currency the buyer\npaid with differs from the currency the merchant received (e.g., bitcoin lightning payments).\n\nThis field will only be present when the buyer paid in a different currency than\nthe one used in the payment's total_money/amount_money fields.",
             "readOnly": true
           },
           "is_offline_payment": {
@@ -45429,14 +45430,6 @@
             "$ref": "#/components/schemas/Money",
             "description": "The amount of money the application developer contributed to help cover the refunded amount.\nThis amount is specified in the smallest denomination of the applicable currency (for example,\nUS dollar amounts are specified in cents). For more information, see\n[Working with Monetary Amounts](https://developer.squareup.com/docs/build-basics/working-with-monetary-amounts).",
             "nullable": true
-          },
-          "app_fee_allocations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AppFeeAllocation"
-            },
-            "description": "Details pertaining to contributors to the refund of the application fee.",
-            "readOnly": true
           },
           "processing_fee": {
             "type": "array",
@@ -47178,14 +47171,6 @@
             "x-release-status": "BETA",
             "nullable": true
           },
-          "app_fee_allocations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AppFeeAllocation"
-            },
-            "description": "Details pertaining to contributors to the refund of the application fee.\nThe sum of the amounts in the app_fee_allocations must equal the app_fee_money amount, if\npresent. If populated, an allocation must be present for every party that expects to contribute\na portion of the refunded application fee, including the application developer.",
-            "nullable": true
-          },
           "payment_id": {
             "type": "string",
             "description": "The unique ID of the payment being refunded.\nRequired when unlinked=false, otherwise must not be set.",
@@ -47674,7 +47659,7 @@
             "key": "favoriteShampoo",
             "name": "Favorite shampoo",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2022-11-16T15:27:30Z",
             "version": 1,
@@ -48061,7 +48046,7 @@
             "key": "favoritemovie",
             "name": "Favorite Movie",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2022-04-26T15:27:30Z",
             "version": 1,
@@ -48726,7 +48711,7 @@
             "key": "bestseller",
             "name": "Bestseller",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2022-12-02T19:06:36.559Z",
             "version": 1,
@@ -49075,7 +49060,7 @@
             "key": "alternative_seller_name",
             "name": "Alternative Merchant Name",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2023-05-05T19:06:36.559Z",
             "version": 1,
@@ -49222,7 +49207,7 @@
             "key": "cover-count",
             "name": "Cover count",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+              "$ref": "#/components/schemas/CommonNumber"
             },
             "updated_at": "2022-10-06T16:53:23.141Z",
             "version": 1,
@@ -58811,7 +58796,7 @@
             "key": "favoriteShampoo",
             "name": "Favorite shampoo",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2022-11-16T15:39:38Z",
             "version": 2,
@@ -59045,7 +59030,7 @@
             "key": "favoritemovie",
             "name": "Favorite Movie",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2022-04-26T15:39:38Z",
             "version": 2,
@@ -59756,7 +59741,7 @@
             "key": "bestseller",
             "name": "Bestseller",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2022-12-02T19:34:10.181Z",
             "version": 2,
@@ -59999,7 +59984,7 @@
             "key": "alternative_seller_name",
             "name": "Alternative Merchant Name",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              "$ref": "#/components/schemas/CommonString"
             },
             "updated_at": "2023-05-05T19:34:10.181Z",
             "version": 2,
@@ -60131,7 +60116,7 @@
             "key": "cover-count",
             "name": "Cover count",
             "schema": {
-              "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.Number"
+              "$ref": "#/components/schemas/CommonNumber"
             },
             "updated_at": "2022-11-16T17:44:11.436Z",
             "version": 2,
@@ -63448,7 +63433,7 @@
         "x-release-status": "PUBLIC",
         "security": [
           {
-            "oauth2": null
+            "oauth2": []
           }
         ],
         "parameters": [],
@@ -80296,7 +80281,17 @@
             ]
           }
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "vendor_id",
+            "description": "ID of the [Vendor](entity:Vendor) to update.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "required": true
+          }
+        ],
         "requestBody": {
           "required": true,
           "description": "An object containing the fields to POST for the request.\n\nSee the corresponding object definition for field details.",

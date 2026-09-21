@@ -5,7 +5,7 @@
     "title": "virusapi",
     "description": "The Cloudmersive Virus Scan API lets you scan files and content for viruses and identify security issues with content."
   },
-  "host": "testapi.cloudmersive.com",
+  "host": "api.cloudmersive.com",
   "schemes": [
     "https"
   ],
@@ -38,7 +38,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Virus scan result for the uploaded file, including whether it is clean and any viruses found",
             "schema": {
               "$ref": "#/definitions/VirusScanResult"
             }
@@ -163,7 +163,7 @@
           {
             "name": "options",
             "in": "header",
-            "description": "Comma separated set of configuration operations.  Include permitJavascriptAndHtmlInPDFs to allow JavaScript and HTML in PDF files.  Include permitJavascriptInHtml to allow JavaScript in HTML files.  Include blockOfficeXmlOleEmbeddedFile to block embedded OLE files in Office Documents using the modern file format.  Include blockInvalidUris to block invalid URIs in Office documents.  Include permitAuthenticodeSignedExecutables to allow executables if they have a valid Authenticode signature.  Include scanMultipartFile to scan multi-part files such as split zip files.  Include ignoreRestrictFileTypesForAttachments to ignore restrictFileTypes setting for file attachments.  Include permitJavascript, permitShellScript, permitPython, permitPhp, permitBatScript, permitVbScript, permitPowershellScript to allow specific script types.  Include permitElf, permitExe, permitDll, permitSys, permitAnyWindowsExecutable, permitMsi, permitMacho, permitJar, permitApk, permitClass, permitLnk to allow specific executable types.  Default is no options.",
+            "description": "Comma separated set of configuration operations.  Include permitJavascriptAndHtmlInPDFs to allow JavaScript and HTML in PDF files.  Include permitJavascriptInHtml to allow JavaScript in HTML files.  Include blockOfficeXmlOleEmbeddedFile to block embedded OLE files in Office Documents using the modern file format.  Include blockInvalidUris to block invalid URIs in Office documents.  Include permitAuthenticodeSignedExecutables to allow executables if they have a valid Authenticode signature.  Include scanMultipartFile to scan multi-part files such as split zip files.  Include ignoreRestrictFileTypesForAttachments to ignore restrictFileTypes setting for file attachments.  Include permitJavascript, permitShellScript, permitPython, permitPhp, permitBatScript, permitVbScript, permitPowershellScript to allow specific script types.  Include permitElf, permitExe, permitDll, permitSys, permitAnyWindowsExecutable, permitMsi, permitMacho, permitJar, permitApk, permitClass, permitLnk to allow specific executable types.  Include permitMacroWithoutAutoExecute to allow macros that do not automatically execute.  Default is no options.",
             "required": false,
             "type": "string"
           },
@@ -177,7 +177,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Advanced scan result for the uploaded file, including threat rule findings and content information",
             "schema": {
               "$ref": "#/definitions/VirusScanAdvancedResult"
             }
@@ -223,7 +223,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Website scan result, including the threat type detected and the website's HTTP response code",
             "schema": {
               "$ref": "#/definitions/WebsiteScanResult"
             }
@@ -278,7 +278,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Virus scan result for the Azure Blob, including whether it is clean and any viruses found",
             "schema": {
               "$ref": "#/definitions/CloudStorageVirusScanResult"
             }
@@ -424,7 +424,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Advanced scan result for the Azure Blob, including threat rule findings and content information",
             "schema": {
               "$ref": "#/definitions/CloudStorageAdvancedVirusScanResult"
             }
@@ -570,7 +570,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Batch job created for the Azure Blob scan, with the job ID to use when checking its status",
             "schema": {
               "$ref": "#/definitions/ScanCloudStorageBatchJobCreateResult"
             }
@@ -591,7 +591,6 @@
         "summary": "Advanced Scan an AWS S3 file for viruses via a batch job",
         "description": "Via a batch job, advanced Scan the contents of a single AWS S3 file and its content for viruses and threats, great for larger/longer processing jobs.  Requires Managed Instance or Private Cloud.  Returns a job ID which you can then use the Get Job Status API to get the status and output of the job.  Advanced Scan files with 360-degree Content Protection across Viruses and Malware, executables, invalid files, scripts, and even restrictions on accepted file types with complete content verification. Customize threat rules to your needs. Leverage continuously updated signatures for millions of threats, and advanced high-performance scanning capabilities.  Over 17 million virus and malware signatures.  Continuous cloud-based updates.  Block threats beyond viruses including executables, scripts, invalid files, and more.  Optionally limit input files to a specific set of file types (e.g. PDF and Word Documents only).  Wide file format support including Office, PDF, HTML, Flash.  Zip support including .Zip, .Rar, .DMG, .Tar, and other archive formats.  Multi-threat scanning across viruses, malware, trojans, ransomware, and spyware.  High-speed in-memory scanning delivers subsecond typical response time.",
         "operationId": "ScanCloudStorage_ScanAwsS3FileAdvancedBatchJob",
-        "consumes": [],
         "produces": [
           "application/json",
           "text/json",
@@ -600,7 +599,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Batch job created for the AWS S3 file scan, with the job ID to use when checking its status",
             "schema": {
               "$ref": "#/definitions/ScanCloudStorageBatchJobCreateResult"
             }
@@ -621,7 +620,6 @@
         "summary": "Advanced Scan an Google Cloud Platform (GCP) Storage file for viruses via a batch job",
         "description": "Via a batch job, advanced Scan the contents of a single Google Cloud Platform (GCP) Storage file and its content for viruses and threats, great for larger/longer processing jobs.  Requires Managed Instance or Private Cloud.  Returns a job ID which you can then use the Get Job Status API to get the status and output of the job.  Advanced Scan files with 360-degree Content Protection across Viruses and Malware, executables, invalid files, scripts, and even restrictions on accepted file types with complete content verification. Customize threat rules to your needs. Leverage continuously updated signatures for millions of threats, and advanced high-performance scanning capabilities.  Over 17 million virus and malware signatures.  Continuous cloud-based updates.  Block threats beyond viruses including executables, scripts, invalid files, and more.  Optionally limit input files to a specific set of file types (e.g. PDF and Word Documents only).  Wide file format support including Office, PDF, HTML, Flash.  Zip support including .Zip, .Rar, .DMG, .Tar, and other archive formats.  Multi-threat scanning across viruses, malware, trojans, ransomware, and spyware.  High-speed in-memory scanning delivers subsecond typical response time.",
         "operationId": "ScanCloudStorage_ScanGcpStorageFileAdvancedBatchJob",
-        "consumes": [],
         "produces": [
           "application/json",
           "text/json",
@@ -630,7 +628,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Batch job created for the GCP Storage file scan, with the job ID to use when checking its status",
             "schema": {
               "$ref": "#/definitions/ScanCloudStorageBatchJobCreateResult"
             }
@@ -706,7 +704,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Virus scan result for the AWS S3 file, including whether it is clean and any viruses found",
             "schema": {
               "$ref": "#/definitions/CloudStorageVirusScanResult"
             }
@@ -873,7 +871,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Advanced scan result for the AWS S3 file, including threat rule findings and content information",
             "schema": {
               "$ref": "#/definitions/CloudStorageAdvancedVirusScanResult"
             }
@@ -956,7 +954,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Virus scan result for the SharePoint Online file, including whether it is clean and any viruses found",
             "schema": {
               "$ref": "#/definitions/CloudStorageVirusScanResult"
             }
@@ -1123,7 +1121,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Advanced scan result for the SharePoint Online file, including threat rule findings and content information",
             "schema": {
               "$ref": "#/definitions/CloudStorageAdvancedVirusScanResult"
             }
@@ -1178,7 +1176,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Virus scan result for the GCP Storage file, including whether it is clean and any viruses found",
             "schema": {
               "$ref": "#/definitions/CloudStorageVirusScanResult"
             }
@@ -1324,7 +1322,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Advanced scan result for the GCP Storage file, including threat rule findings and content information",
             "schema": {
               "$ref": "#/definitions/CloudStorageAdvancedVirusScanResult"
             }
@@ -1345,7 +1343,6 @@
         "summary": "Get the status and result of a Scan Cloud Storage Batch Job",
         "description": "Returns the result of the Async Job - possible states can be STARTED or COMPLETED.  This API is only available for Cloudmersive Managed Instance and Private Cloud deployments.",
         "operationId": "ScanCloudStorage_GetAsyncJobStatus",
-        "consumes": [],
         "produces": [
           "application/json",
           "text/json",
@@ -1362,7 +1359,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Status of the batch job, with the scan result once the job has completed",
             "schema": {
               "$ref": "#/definitions/ScanCloudStorageJobStatusResult"
             }

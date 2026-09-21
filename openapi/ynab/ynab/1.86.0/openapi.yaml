@@ -1,11 +1,8 @@
-openapi: 3.1.1
+openapi: 3.0.3
 info:
   title: YNAB API Endpoints
-  description: |-
-    Our API uses a REST based design, leverages the JSON data format, and relies upon HTTPS for transport. We respond with meaningful HTTP response codes and if an error occurs, we include error details in the response body.
-
-    Read the [API Documentation](https://api.ynab.com) for more information about the API, including how to obtain an access token and how to use it to make requests.
-  version: 1.86.0
+  description: The YNAB API provides access to your You Need A Budget data, including plans, accounts, categories, payees, and transactions. See the [API Documentation](https://api.ynab.com) for details.
+  version: 1.87.0
 servers:
   - url: https://api.ynab.com/v1
 security:
@@ -37,7 +34,7 @@ tags:
     description: When you enter a transaction and specify a payee on the YNAB mobile
       apps, the GPS coordinates for that location are stored, with your
       permission, so that the next time you are in the same place (like the
-      Grocery store) we can pre-populate nearby payees for you!  It’s handy and
+      Grocery store) we can pre-populate nearby payees for you!  Itâ€™s handy and
       saves you time. This resource makes these locations available.  Locations
       will not be available for all payees.
   - name: Months
@@ -1996,7 +1993,7 @@ components:
             accounts:
               type: array
               items:
-                $ref: "#/components/schemas/AccountBase"
+                $ref: "#/components/schemas/Account"
             payees:
               type: array
               items:
@@ -3271,20 +3268,23 @@ components:
           description: The goal target amount in milliunits format.  If value is specified
             and goal has not already been configured for category, a monthly goal
             will be created for the category with this target amount.  If goal_type is
-            not specified, it will default to 'NEED' or 'MF' for Credit Card Payment categories.
+            not specified, it will default to 'NEED', or to 'MF' for Credit Card Payment categories and
+            'DEBT' for categories paired to a loan account.
             When updating a category, passing null removes any existing target.
           format: int64
         goal_target_date:
           type:
             - string
             - "null"
-          description: The goal target date in ISO format (e.g. 2016-12-01).
+          description: The goal target date in ISO format (e.g. 2016-12-01). Not supported for categories
+            paired to a loan account.
           format: date
         goal_needs_whole_amount:
           type:
             - boolean
             - "null"
-          description: Whether the goal requires the full target amount each period. Only supported for 'NEED' goals.
+          description: Whether the goal requires the full target amount each period. Only supported for 'NEED' goals,
+            and not supported for Credit Card Payment categories or categories paired to a loan account.
             When true, the goal is configured as 'Set aside another...'.
             When false, the goal is configured as 'Refill up to...'.
         goal_frequency:
@@ -3295,7 +3295,8 @@ components:
             - yearly
           description: When specified, configures a recurring 'NEED' target of goal_target that repeats at this
             frequency, replacing any existing target. Requires goal_target. Cannot be combined with goal_target_date
-            and is not supported for Credit Card Payment categories. Omit to leave an existing target's cadence unchanged.
+            and is not supported for Credit Card Payment categories or categories paired to a loan account.
+            Omit to leave an existing target's cadence unchanged.
     ExistingCategory:
       allOf:
         - $ref: "#/components/schemas/SaveCategory"

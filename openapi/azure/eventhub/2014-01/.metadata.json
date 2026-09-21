@@ -1,0 +1,13 @@
+{
+    "name": "Azure Event Hubs REST API",
+    "baseUrl": "https://{namespace}.servicebus.windows.net",
+    "documentationUrl": "https://learn.microsoft.com/en-us/rest/api/eventhub/event-hubs-runtime-rest",
+    "description": "The Azure Event Hubs data-plane REST API sends and receives events on an Event Hubs namespace. It covers publishing single and batched events, and consuming events from a partition at a given offset or sequence number, for large-scale event streaming pipelines.",
+    "tags": [
+        "azure",
+        "eventhub",
+        "messaging",
+        "streaming",
+        "official"
+    ]
+}

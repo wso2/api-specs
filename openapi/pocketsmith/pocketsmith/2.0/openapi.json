@@ -2342,6 +2342,10 @@
                     {
                       "description": "Response when splits are provided",
                       "type": "object",
+                      "required": [
+                        "transaction",
+                        "split_transactions"
+                      ],
                       "properties": {
                         "transaction": {
                           "$ref": "#/components/schemas/Transaction"
@@ -4406,7 +4410,7 @@
         },
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The attachment assigned to the transaction",
             "content": {
               "application/json": {
                 "schema": {

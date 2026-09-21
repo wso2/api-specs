@@ -1,10 +1,8 @@
 openapi: 3.0.0
 info:
   title: BIN Lookup API
-  description: BIN lookup API, the free api service from bintable.com to lookup card
-    information using it's BIN. the service maintains updated database based on the
-    comunity and other third party services to make sure all BINs in the database
-    are accurate and up to date.
+  description: Look up card information from a Bank Identification Number (BIN) and
+    check account balance and expiry using the Bintable API.
   contact:
     email: hello@bintable.com
   license:
@@ -37,23 +35,13 @@ paths:
         explode: false
         schema:
           type: string
-      - name: api_key
-        in: query
-        description: The API key, which you can get from bintable.com website.
-        required: true
-        style: form
-        explode: true
-        schema:
-          type: string
       responses:
         "200":
           description: BIN data response
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ResponseItem'
+                $ref: '#/components/schemas/ResponseItem'
         "401":
           description: Your balance is exhausted,or package expired
         "403":
@@ -67,33 +55,31 @@ paths:
       summary: Check Balance
       description: Get Account balance and expiry
       operationId: balanceLookup
-      parameters:
-      - name: api_key
-        in: query
-        description: The API key, which you can get from bintable.com website.
-        required: true
-        style: form
-        explode: true
-        schema:
-          type: string
       responses:
         "200":
           description: Balance reponse
           content:
-            '*/*':
+            application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ResponseItem'
+                $ref: '#/components/schemas/ResponseItem'
         "401":
           description: Your balance is exhausted,or package expired
         "403":
           description: Invalid API Key
         "422":
           description: API key is missing
+security:
+- ApiKeyAuth: []
 components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      description: The API key, which you can get from the bintable.com website.
+      name: api_key
+      in: query
   schemas:
     ResponseItem:
+      description: A response envelope carrying the result code, a message and the returned data.
       required:
       - data
       - message
@@ -102,9 +88,12 @@ components:
       properties:
         result:
           type: integer
+          description: The result status code of the request.
           example: 200
         message:
           type: string
+          description: A short message describing the outcome of the request.
           example: SUCCESS
         data:
           type: object
+          description: The payload returned for the request.

@@ -1,0 +1,14 @@
+{
+    "name": "eBay Logistics API",
+    "baseUrl": "https://api.ebay.com",
+    "documentationUrl": "https://developer.ebay.com/api-docs/sell/logistics/overview.html",
+    "description": "The eBay Logistics API arranges shipping for eBay orders. It covers shipping quotes, shipments and shipment cancellation, and retrieving shipping labels for fulfilling orders through eBay's shipping program.",
+    "tags": [
+        "ebay",
+        "e-commerce",
+        "seller",
+        "shipping",
+        "logistics",
+        "official"
+    ]
+}

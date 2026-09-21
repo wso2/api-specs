@@ -24,7 +24,7 @@
         "Initial version"
       ]
     },
-    "description": "Before using this API, we recommend you read our **[Authorization Guide](https://developers.amadeus.com/self-service/apis-docs/guides/authorization-262)** for more information on how to generate an access token. \n\nPlease also be aware that our test environment is based on a subset of the production, if you are not returning any results try with big cities/airports like LON (London) or NYC (New-York)."
+    "description": "Confirms the final price and availability of flight offers before they are booked."
   },
   "host": "test.api.amadeus.com",
   "basePath": "/v1",
@@ -36,6 +36,19 @@
   ],
   "produces": [
     "application/vnd.amadeus+json"
+  ],
+  "securityDefinitions": {
+    "oauth2": {
+      "type": "oauth2",
+      "flow": "application",
+      "tokenUrl": "https://test.api.amadeus.com/v1/security/oauth2/token",
+      "scopes": {}
+    }
+  },
+  "security": [
+    {
+      "oauth2": []
+    }
   ],
   "paths": {
     "/shopping/flight-offers/pricing": {
@@ -2022,7 +2035,7 @@
     "returnQuotation": {
       "description": "Successful Operation",
       "schema": {
-        "title": "Success_Pricing",
+        "title": "QuoteAirOffersResponse",
         "type": "object",
         "required": [
           "data"
@@ -2038,27 +2051,32 @@
             "$ref": "#/definitions/FlightOfferPricingOut"
           },
           "included": {
-            "title": "included resources map",
+            "title": "PricingIncludedResources",
+            "type": "object",
             "properties": {
               "credit-card-fees": {
+                "type": "object",
                 "description": "Map of fee applied by credit card brand",
                 "additionalProperties": {
                   "$ref": "#/definitions/CreditCardFee"
                 }
               },
               "bags": {
+                "type": "object",
                 "description": "Map of fee applied by bag option",
                 "additionalProperties": {
                   "$ref": "#/definitions/Bags"
                 }
               },
               "other-services": {
+                "type": "object",
                 "description": "Map of fee applied by service",
                 "additionalProperties": {
                   "$ref": "#/definitions/OtherServices"
                 }
               },
               "detailed-fare-rules": {
+                "type": "object",
                 "description": "Map of fare rules applied by farebasis",
                 "additionalProperties": {
                   "$ref": "#/definitions/DetailedFareRules"

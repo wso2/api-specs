@@ -3,7 +3,7 @@
   "info": {
     "description": "Azure Data Lake Storage provides storage for Hadoop and other big data workloads.",
     "title": "Azure Data Lake Storage REST API",
-    "version": "2018-11-09",
+    "version": "2019-10-31",
     "x-ms-code-generation-settings": {
       "internalConstructors": true,
       "name": "DataLakeStorageClient"
@@ -39,11 +39,12 @@
   ],
   "parameters": {
     "Version": {
-      "description": "Specifies the version of the REST protocol used for processing the request. This is required when using shared key authorization.",
+      "description": "Specifies the version of the REST protocol used for processing the request. Required for every authorized request, including those that use a Microsoft Entra ID bearer token. Defaults to 2019-10-31",
       "in": "header",
       "name": "x-ms-version",
       "required": false,
       "type": "string",
+      "default": "2019-10-31",
       "x-ms-parameter-location": "client"
     },
     "accountName": {
@@ -68,55 +69,75 @@
   },
   "definitions": {
     "DataLakeStorageError": {
+      "description": "An error returned by the Data Lake Storage service",
       "properties": {
         "error": {
-          "description": "The service error response object.",
-          "properties": {
-            "code": {
-              "description": "The service error code.",
-              "type": "string"
-            },
-            "message": {
-              "description": "The service error message.",
-              "type": "string"
+          "description": "The service error response object",
+          "allOf": [
+            {
+              "$ref": "#/definitions/DataLakeStorageErrorError"
             }
-          }
+          ]
+        }
+      }
+    },
+    "DataLakeStorageErrorError": {
+      "description": "The service error response object",
+      "properties": {
+        "code": {
+          "description": "The service error code",
+          "type": "string"
+        },
+        "message": {
+          "description": "The service error message",
+          "type": "string"
         }
       }
     },
     "Path": {
+      "description": "A file or directory in a filesystem",
       "properties": {
         "name": {
+          "description": "The path of the file or directory, relative to the filesystem root",
           "type": "string"
         },
         "isDirectory": {
+          "description": "Whether the path is a directory",
           "default": false,
           "type": "boolean"
         },
         "lastModified": {
+          "description": "The date and time the path was last modified, in RFC 1123 format",
           "type": "string"
         },
         "eTag": {
+          "description": "The entity tag (ETag) of the path",
           "type": "string"
         },
         "contentLength": {
+          "description": "The size of the file in bytes",
           "type": "integer",
           "format": "int64"
         },
         "owner": {
+          "description": "The owner of the file or directory",
           "type": "string"
         },
         "group": {
+          "description": "The owning group of the file or directory",
           "type": "string"
         },
         "permissions": {
+          "description": "The POSIX access permissions for the owner, the owning group and others",
           "type": "string"
         }
       }
     },
     "PathList": {
+      "description": "A list of paths in a filesystem",
       "properties": {
         "paths": {
+          "description": "List of paths",
           "type": "array",
           "items": {
             "$ref": "#/definitions/Path"
@@ -125,21 +146,27 @@
       }
     },
     "Filesystem": {
+      "description": "A filesystem in the storage account",
       "properties": {
         "name": {
+          "description": "The name of the filesystem",
           "type": "string"
         },
         "lastModified": {
+          "description": "The date and time the filesystem was last modified, in RFC 1123 format",
           "type": "string"
         },
         "eTag": {
+          "description": "The entity tag (ETag) of the filesystem",
           "type": "string"
         }
       }
     },
     "FilesystemList": {
+      "description": "A list of filesystems in the storage account",
       "properties": {
         "filesystems": {
+          "description": "List of filesystems",
           "type": "array",
           "items": {
             "$ref": "#/definitions/Filesystem"
@@ -224,6 +251,7 @@
             "enum": [
               "account"
             ],
+            "default": "account",
             "x-ms-enum": {
               "name": "AccountResourceType",
               "modelAsString": false
@@ -601,6 +629,7 @@
           "enum": [
             "filesystem"
           ],
+          "default": "filesystem",
           "x-ms-enum": {
             "name": "FilesystemResourceType",
             "modelAsString": false
@@ -1169,8 +1198,8 @@
             "in": "body",
             "required": false,
             "schema": {
-              "type": "object",
-              "format": "file"
+              "type": "string",
+              "format": "binary"
             }
           }
         ]
@@ -1361,9 +1390,7 @@
         "summary": "Read File",
         "description": "Read the contents of a file.  For read operations, range requests are supported. This operation supports conditional HTTP requests.  For more information, see [Specifying Conditional Headers for Blob Service Operations](https://docs.microsoft.com/en-us/rest/api/storageservices/specifying-conditional-headers-for-blob-service-operations).",
         "produces": [
-          "application/json",
-          "application/octet-stream",
-          "text/plain"
+          "application/octet-stream"
         ],
         "tags": [
           "File and Directory Operations"
@@ -1604,7 +1631,7 @@
       },
       "head": {
         "operationId": "Path_GetProperties",
-        "summary": "Get Properties | Get Status | Get Access Control List",
+        "summary": "Get Properties | Get Status | Get Access Control List | Check Access",
         "description": "Get Properties returns all system and user defined properties for a path. Get Status returns all system defined properties for a path. Get Access Control List returns the access control list for a path. This operation supports conditional HTTP requests.  For more information, see [Specifying Conditional Headers for Blob Service Operations](https://docs.microsoft.com/en-us/rest/api/storageservices/specifying-conditional-headers-for-blob-service-operations).",
         "tags": [
           "File and Directory Operations"
@@ -1722,7 +1749,8 @@
             "type": "string",
             "enum": [
               "getAccessControl",
-              "getStatus"
+              "getStatus",
+              "checkAccess"
             ],
             "x-ms-enum": {
               "name": "PathGetPropertiesAction",
@@ -1735,6 +1763,13 @@
             "description": "Optional. Valid only when Hierarchical Namespace is enabled for the account. If \"true\", the user identity values returned in the x-ms-owner, x-ms-group, and x-ms-acl response headers will be transformed from Azure Active Directory Object IDs to User Principal Names.  If \"false\", the values will be returned as Azure Active Directory Object IDs. The default value is false. Note that group and application Object IDs are not translated because they do not have unique friendly names.",
             "required": false,
             "type": "boolean"
+          },
+          {
+            "name": "fsAction",
+            "in": "query",
+            "description": "Required only for check access action. Valid only when Hierarchical Namespace is enabled for the account. File system operation read/write/execute in string form, matching regex pattern '[rwx-]{3}'",
+            "required": false,
+            "type": "string"
           },
           {
             "name": "x-ms-lease-id",
@@ -1909,5 +1944,39 @@
         }
       ]
     }
-  }
+  },
+  "securityDefinitions": {
+    "azure_auth": {
+      "type": "oauth2",
+      "description": "Microsoft Entra ID OAuth 2.0, delegated access on behalf of a signed-in user through the authorization-code flow. Request the https://storage.azure.com/user_impersonation scope, with offline_access to receive a refresh token. Replace 'common' in the URLs with a tenant ID or domain to restrict sign-in to a single tenant.",
+      "flow": "accessCode",
+      "authorizationUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+      "scopes": {
+        "https://storage.azure.com/user_impersonation": "Access Azure Storage as the signed-in user",
+        "offline_access": "Receive a refresh token"
+      }
+    },
+    "azure_auth_app": {
+      "type": "oauth2",
+      "description": "Microsoft Entra ID OAuth 2.0, app-only access through the client-credentials flow with the https://storage.azure.com/.default scope. Replace 'common' in the token URL with a tenant ID or domain, since the client-credentials flow requires one.",
+      "flow": "application",
+      "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+      "scopes": {
+        "https://storage.azure.com/.default": "Access Azure Storage with the roles granted to the application"
+      }
+    }
+  },
+  "security": [
+    {
+      "azure_auth": [
+        "https://storage.azure.com/user_impersonation"
+      ]
+    },
+    {
+      "azure_auth_app": [
+        "https://storage.azure.com/.default"
+      ]
+    }
+  ]
 }

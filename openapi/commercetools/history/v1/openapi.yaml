@@ -2,15 +2,17 @@ openapi: "3.0.0"
 info:
   title: commercetools Change History API
   version: "1"
+  description: Query the change history of commercetools project resources, including who changed what and when, using REST or GraphQL requests.
 
 servers:
-  - url: https://history.europe-west1.gcp.commercetools.com
+  - url: https://history.us-central1.gcp.commercetools.com
 
 paths:
   /{projectKey}:
     parameters:
       - name: projectKey
         in: path
+        description: The key of the commercetools Project whose change history to read
         required: true
         schema:
           type: "string"
@@ -43,6 +45,7 @@ paths:
             - "view_stores:{projectKey}"
             - "view_tax_categories:{projectKey}"
             - "view_types:{projectKey}"
+      summary: List change history of project resources
       operationId: ByProjectKeyGet
       description: |-
         The `view_audit_log:{projectKey}` scope is required, and depending on the [resource type](ctp:history:type:ChangeHistoryResourceType) queried, their respective scopes must be granted.
@@ -50,6 +53,7 @@ paths:
         If the request exceeds the rate limit, a [TooManyRequests](ctp:history:type:TooManyRequestsError) error is returned.
       parameters:
         - name: resourceTypes
+          description: Resource types to include in the change history.
           in: query
           required: false
           style: form
@@ -59,32 +63,25 @@ paths:
               $ref: '#/components/schemas/ChangeHistoryResourceType'
           explode: true
         - name: date.from
+          description: Start of the time range, as a date-time or a number of hours before now. Defaults to 24 hours ago.
           x-annotation-default: 24
           in: query
           required: false
           style: form
           schema:
-            oneOf:
-              - $ref: '#/components/schemas/DateStringFilter'
-              - type: "string"
-                format: "datetime"
-              - type: "number"
-                format: "double"
+            $ref: '#/components/schemas/DateFilter'
           explode: true
         - name: date.to
+          description: End of the time range, as a date-time or `now`. Defaults to `now`.
           x-annotation-default: "now"
           in: query
           required: false
           style: form
           schema:
-            oneOf:
-              - $ref: '#/components/schemas/DateStringFilter'
-              - type: "string"
-                format: "datetime"
-              - type: "number"
-                format: "double"
+            $ref: '#/components/schemas/DateFilter'
           explode: true
         - name: limit
+          description: Maximum number of records to return. Defaults to 20.
           x-annotation-default: 20
           in: query
           required: false
@@ -94,6 +91,7 @@ paths:
             format: "int32"
           explode: true
         - name: offset
+          description: Number of records to skip, for pagination.
           x-annotation-default: 0
           in: query
           required: false
@@ -103,13 +101,25 @@ paths:
             format: "int32"
           explode: true
         - name: userId
+          description: Filter changes made by the user with this ID.
           in: query
           required: false
           style: form
           schema:
             type: "string"
           explode: true
+        - name: userIds
+          description: Filter changes made by the users with these IDs.
+          in: query
+          required: false
+          style: form
+          schema:
+            type: "array"
+            items:
+              type: "string"
+          explode: true
         - name: clientId
+          description: Filter changes made through the API client with this ID.
           in: query
           required: false
           style: form
@@ -117,6 +127,7 @@ paths:
             type: "string"
           explode: true
         - name: customerId
+          description: Filter changes made by the customer with this ID.
           in: query
           required: false
           style: form
@@ -124,6 +135,7 @@ paths:
             type: "string"
           explode: true
         - name: associateId
+          description: Filter changes made by the associate with this ID.
           in: query
           required: false
           style: form
@@ -131,6 +143,7 @@ paths:
             type: "string"
           explode: true
         - name: businessUnit
+          description: Filter changes made on behalf of the business unit with this key.
           in: query
           required: false
           style: form
@@ -138,6 +151,7 @@ paths:
             type: "string"
           explode: true
         - name: type
+          description: Filter records by the type of the change.
           in: query
           required: false
           style: form
@@ -145,13 +159,25 @@ paths:
             type: "string"
           explode: true
         - name: resourceId
+          description: Filter records by the ID of the changed resource.
           in: query
           required: false
           style: form
           schema:
             type: "string"
           explode: true
+        - name: resourceIds
+          description: Filter records by the IDs of the changed resources.
+          in: query
+          required: false
+          style: form
+          schema:
+            type: "array"
+            items:
+              type: "string"
+          explode: true
         - name: resourceKey
+          description: Filter records by the keys of the changed resources.
           in: query
           required: false
           style: form
@@ -159,6 +185,7 @@ paths:
             type: "string"
           explode: true
         - name: source
+          description: Filter records by the origin of the change, for example the Merchant Center or the API.
           in: query
           required: false
           style: form
@@ -166,6 +193,7 @@ paths:
             $ref: '#/components/schemas/Source'
           explode: true
         - name: changes
+          description: Filter records by the type of change, for example `addLineItem` or `setName`.
           in: query
           required: false
           style: form
@@ -175,6 +203,7 @@ paths:
               type: "string"
           explode: true
         - name: stores
+          description: Filter changes made in the stores with these keys.
           in: query
           required: false
           style: form
@@ -184,6 +213,7 @@ paths:
               type: "string"
           explode: true
         - name: excludePlatformInitiatedChanges
+          description: Whether to leave out changes made by the commercetools platform itself.
           in: query
           required: false
           style: form
@@ -193,6 +223,7 @@ paths:
               $ref: '#/components/schemas/PlatformInitiatedChange'
           explode: true
         - name: expand
+          description: Reference expansion paths to resolve in the returned records.
           in: query
           required: false
           style: form
@@ -200,6 +231,7 @@ paths:
             type: "boolean"
           explode: true
         - name: withTotal
+          description: Whether to include the total number of matching records in the response.
           x-annotation-default: false
           in: query
           required: false
@@ -269,6 +301,7 @@ paths:
     parameters:
       - name: projectKey
         in: path
+        description: The key of the commercetools Project whose change history to read
         required: true
         schema:
           type: "string"
@@ -277,6 +310,7 @@ paths:
         - oauth_2_0:
             - "view_audit_log:{projectKey}"
             - "view_categories:{projectKey}"
+      summary: Query change history with GraphQL
       operationId: ByProjectKeyGraphqlPost
       description: |-
         Execute a GraphQL request.
@@ -286,10 +320,11 @@ paths:
             schema:
               $ref: '#/components/schemas/GraphQLRequest'
 
+        description: GraphQL query and variables to run against the change history
       responses:
         "200":
           description: |-
-            200
+            Result of the GraphQL query.
           content:
             application/json:
               schema:
@@ -299,11 +334,13 @@ paths:
     parameters:
       - name: projectKey
         in: path
+        description: The key of the commercetools Project whose change history to read
         required: true
         schema:
           type: "string"
       - name: resourceType
         in: path
+        description: The type of resource to read the change history for, such as `product` or `order`
         required: true
         schema:
           type: "string"
@@ -334,6 +371,7 @@ paths:
             - "view_stores:{projectKey}"
             - "view_tax_categories:{projectKey}"
             - "view_types:{projectKey}"
+      summary: List change history of a resource type
       operationId: ByProjectKeyByResourceTypeGet
       description: |-
         The `view_audit_log:{projectKey}` scope is required, and depending on the [resource type](ctp:history:type:ChangeHistoryResourceType) queried, their respective scopes must be granted.
@@ -341,32 +379,25 @@ paths:
         If the request exceeds the rate limit, a [TooManyRequests](ctp:history:type:TooManyRequestsError) error is returned.
       parameters:
         - name: date.from
+          description: Start of the time range, as a date-time or a number of hours before now. Defaults to 24 hours ago.
           x-annotation-default: 24
           in: query
           required: false
           style: form
           schema:
-            oneOf:
-              - $ref: '#/components/schemas/DateStringFilter'
-              - type: "string"
-                format: "datetime"
-              - type: "number"
-                format: "double"
+            $ref: '#/components/schemas/DateFilter'
           explode: true
         - name: date.to
+          description: End of the time range, as a date-time or `now`. Defaults to `now`.
           x-annotation-default: "now"
           in: query
           required: false
           style: form
           schema:
-            oneOf:
-              - $ref: '#/components/schemas/DateStringFilter'
-              - type: "string"
-                format: "datetime"
-              - type: "number"
-                format: "double"
+            $ref: '#/components/schemas/DateFilter'
           explode: true
         - name: limit
+          description: Maximum number of records to return. Defaults to 20.
           x-annotation-default: 20
           in: query
           required: false
@@ -376,6 +407,7 @@ paths:
             format: "int32"
           explode: true
         - name: offset
+          description: Number of records to skip, for pagination.
           x-annotation-default: 0
           in: query
           required: false
@@ -385,13 +417,35 @@ paths:
             format: "int32"
           explode: true
         - name: userId
+          description: Filter changes made by the user with this ID.
           in: query
           required: false
           style: form
           schema:
             type: "string"
           explode: true
+        - name: userIds
+          description: Filter changes made by the users with these IDs.
+          in: query
+          required: false
+          style: form
+          schema:
+            type: "array"
+            items:
+              type: "string"
+          explode: true
+        - name: resourceIds
+          description: Filter records by the IDs of the changed resources.
+          in: query
+          required: false
+          style: form
+          schema:
+            type: "array"
+            items:
+              type: "string"
+          explode: true
         - name: clientId
+          description: Filter changes made through the API client with this ID.
           in: query
           required: false
           style: form
@@ -399,6 +453,7 @@ paths:
             type: "string"
           explode: true
         - name: customerId
+          description: Filter changes made by the customer with this ID.
           in: query
           required: false
           style: form
@@ -406,6 +461,7 @@ paths:
             type: "string"
           explode: true
         - name: associateId
+          description: Filter changes made by the associate with this ID.
           in: query
           required: false
           style: form
@@ -413,6 +469,7 @@ paths:
             type: "string"
           explode: true
         - name: businessUnit
+          description: Filter changes made on behalf of the business unit with this key.
           in: query
           required: false
           style: form
@@ -420,6 +477,7 @@ paths:
             type: "string"
           explode: true
         - name: type
+          description: Filter records by the type of the change.
           in: query
           required: false
           style: form
@@ -427,6 +485,7 @@ paths:
             type: "string"
           explode: true
         - name: resourceKey
+          description: Filter records by the keys of the changed resources.
           in: query
           required: false
           style: form
@@ -434,6 +493,7 @@ paths:
             type: "string"
           explode: true
         - name: source
+          description: Filter records by the origin of the change, for example the Merchant Center or the API.
           in: query
           required: false
           style: form
@@ -441,6 +501,7 @@ paths:
             $ref: '#/components/schemas/Source'
           explode: true
         - name: changes
+          description: Filter records by the type of change, for example `addLineItem` or `setName`.
           in: query
           required: false
           style: form
@@ -450,6 +511,7 @@ paths:
               type: "string"
           explode: true
         - name: stores
+          description: Filter changes made in the stores with these keys.
           in: query
           required: false
           style: form
@@ -459,6 +521,7 @@ paths:
               type: "string"
           explode: true
         - name: excludePlatformInitiatedChanges
+          description: Whether to leave out changes made by the commercetools platform itself.
           in: query
           required: false
           style: form
@@ -468,6 +531,7 @@ paths:
               $ref: '#/components/schemas/PlatformInitiatedChange'
           explode: true
         - name: expand
+          description: Reference expansion paths to resolve in the returned records.
           in: query
           required: false
           style: form
@@ -475,6 +539,7 @@ paths:
             type: "boolean"
           explode: true
         - name: withTotal
+          description: Whether to include the total number of matching records in the response.
           x-annotation-default: false
           in: query
           required: false
@@ -544,16 +609,19 @@ paths:
     parameters:
       - name: projectKey
         in: path
+        description: The key of the commercetools Project whose change history to read
         required: true
         schema:
           type: "string"
       - name: resourceType
         in: path
+        description: The type of resource to read the change history for, such as `product` or `order`
         required: true
         schema:
           type: "string"
       - name: ID
         in: path
+        description: The ID of the resource whose change history to read
         required: true
         schema:
           type: "string"
@@ -584,6 +652,7 @@ paths:
             - "view_stores:{projectKey}"
             - "view_tax_categories:{projectKey}"
             - "view_types:{projectKey}"
+      summary: Get change history of a resource
       operationId: ByProjectKeyByResourceTypeByIDGet
       description: |-
         The `view_audit_log:{projectKey}` scope is required, and depending on the [resource type](ctp:history:type:ChangeHistoryResourceType) queried, their respective scopes must be granted.
@@ -591,32 +660,25 @@ paths:
         If the request exceeds the rate limit, a [TooManyRequests](ctp:history:type:TooManyRequestsError) error is returned.
       parameters:
         - name: date.from
+          description: Start of the time range, as a date-time or a number of hours before now. Defaults to 24 hours ago.
           x-annotation-default: 24
           in: query
           required: false
           style: form
           schema:
-            oneOf:
-              - $ref: '#/components/schemas/DateStringFilter'
-              - type: "string"
-                format: "datetime"
-              - type: "number"
-                format: "double"
+            $ref: '#/components/schemas/DateFilter'
           explode: true
         - name: date.to
+          description: End of the time range, as a date-time or `now`. Defaults to `now`.
           x-annotation-default: "now"
           in: query
           required: false
           style: form
           schema:
-            oneOf:
-              - $ref: '#/components/schemas/DateStringFilter'
-              - type: "string"
-                format: "datetime"
-              - type: "number"
-                format: "double"
+            $ref: '#/components/schemas/DateFilter'
           explode: true
         - name: limit
+          description: Maximum number of records to return. Defaults to 20.
           x-annotation-default: 20
           in: query
           required: false
@@ -626,6 +688,7 @@ paths:
             format: "int32"
           explode: true
         - name: offset
+          description: Number of records to skip, for pagination.
           x-annotation-default: 0
           in: query
           required: false
@@ -635,13 +698,25 @@ paths:
             format: "int32"
           explode: true
         - name: userId
+          description: Filter changes made by the user with this ID.
           in: query
           required: false
           style: form
           schema:
             type: "string"
           explode: true
+        - name: userIds
+          description: Filter changes made by the users with these IDs.
+          in: query
+          required: false
+          style: form
+          schema:
+            type: "array"
+            items:
+              type: "string"
+          explode: true
         - name: clientId
+          description: Filter changes made through the API client with this ID.
           in: query
           required: false
           style: form
@@ -649,6 +724,7 @@ paths:
             type: "string"
           explode: true
         - name: customerId
+          description: Filter changes made by the customer with this ID.
           in: query
           required: false
           style: form
@@ -656,6 +732,7 @@ paths:
             type: "string"
           explode: true
         - name: associateId
+          description: Filter changes made by the associate with this ID.
           in: query
           required: false
           style: form
@@ -663,6 +740,7 @@ paths:
             type: "string"
           explode: true
         - name: businessUnit
+          description: Filter changes made on behalf of the business unit with this key.
           in: query
           required: false
           style: form
@@ -670,6 +748,7 @@ paths:
             type: "string"
           explode: true
         - name: type
+          description: Filter records by the type of the change.
           in: query
           required: false
           style: form
@@ -677,6 +756,7 @@ paths:
             type: "string"
           explode: true
         - name: source
+          description: Filter records by the origin of the change, for example the Merchant Center or the API.
           in: query
           required: false
           style: form
@@ -684,6 +764,7 @@ paths:
             $ref: '#/components/schemas/Source'
           explode: true
         - name: changes
+          description: Filter records by the type of change, for example `addLineItem` or `setName`.
           in: query
           required: false
           style: form
@@ -693,6 +774,7 @@ paths:
               type: "string"
           explode: true
         - name: stores
+          description: Filter changes made in the stores with these keys.
           in: query
           required: false
           style: form
@@ -702,6 +784,7 @@ paths:
               type: "string"
           explode: true
         - name: excludePlatformInitiatedChanges
+          description: Whether to leave out changes made by the commercetools platform itself.
           in: query
           required: false
           style: form
@@ -711,6 +794,7 @@ paths:
               $ref: '#/components/schemas/PlatformInitiatedChange'
           explode: true
         - name: expand
+          description: Reference expansion paths to resolve in the returned records.
           in: query
           required: false
           style: form
@@ -718,6 +802,7 @@ paths:
             type: "boolean"
           explode: true
         - name: withTotal
+          description: Whether to include the total number of matching records in the response.
           x-annotation-default: false
           in: query
           required: false
@@ -802,7 +887,7 @@ components:
 
       flows:
           clientCredentials:
-            tokenUrl: https://auth.europe-west1.gcp.commercetools.com/oauth/token
+            tokenUrl: https://auth.us-central1.gcp.commercetools.com/oauth/token
             scopes:
               "view_associate_roles:{projectKey}": ""
               "manage_associate_roles:{projectKey}": ""
@@ -1001,6 +1086,15 @@ components:
         tax-category: "for [TaxCategory](ctp:api:type:TaxCategory)"
         type: "for [Type](ctp:api:type:Type)"
         zone: "for [Zone](ctp:api:type:Zone)"
+    DateFilter:
+      description: |-
+        A point in time for filtering change history: the keyword `now`, a date-time string, or a number of hours before now.
+      oneOf:
+        - $ref: '#/components/schemas/DateStringFilter'
+        - type: "string"
+          format: "datetime"
+        - type: "number"
+          format: "double"
     DateStringFilter:
       type: "string"
       enum:
@@ -1917,7 +2011,6 @@ components:
       type: "object"
       required:
         - extensions
-        - locations
         - message
       properties:
         message:
@@ -1957,10 +2050,7 @@ components:
             type: "string"
     GraphQLVariablesMap:
       type: "object"
-      required:
-        - //
-      additionalProperties:
-        type: "string"
+      additionalProperties: {}
     GraphQLErrorObject:
       type: "object"
       discriminator:
@@ -1968,13 +2058,11 @@ components:
         mapping:
           TooManyRequests: '#/components/schemas/GraphQLTooManyRequestsError'
       required:
-        - //
         - code
       properties:
         code:
           type: "string"
-      additionalProperties:
-        type: "string"
+      additionalProperties: {}
     AddAddressChange:
       allOf:
         - $ref: '#/components/schemas/Change'

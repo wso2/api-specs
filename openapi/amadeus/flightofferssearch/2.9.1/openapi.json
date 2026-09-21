@@ -42,10 +42,23 @@
         "Includes search and price flight offer"
       ]
     },
-    "description": "\nBefore using this API, we recommend you read our **[Authorization Guide](https://developers.amadeus.com/self-service/apis-docs/guides/authorization-262)** for more information on how to generate an access token. \n\nPlease also be aware that our test environment is based on a subset of the production, if you are not returning any results try with big cities/airports like LON (London) or NYC (New-York)."
+    "description": "Searches for and prices flight offers with the Amadeus Flight Offers Search API."
   },
   "host": "test.api.amadeus.com",
   "basePath": "/v2",
+  "securityDefinitions": {
+    "oauth2": {
+      "type": "oauth2",
+      "flow": "application",
+      "tokenUrl": "https://test.api.amadeus.com/v1/security/oauth2/token",
+      "scopes": {}
+    }
+  },
+  "security": [
+    {
+      "oauth2": []
+    }
+  ],
   "schemes": [
     "https"
   ],
@@ -638,6 +651,7 @@
               "example": "EUR"
             },
             "additionalServices": {
+              "description": "Prices of the additional services",
               "type": "array",
               "title": "AdditionalServices",
               "items": {
@@ -665,6 +679,7 @@
       "description": "a fee",
       "properties": {
         "amount": {
+          "description": "Amount of the fee",
           "type": "string",
           "example": "332.70"
         },
@@ -688,10 +703,12 @@
       "type": "object",
       "properties": {
         "amount": {
+          "description": "Amount of the tax",
           "type": "string",
           "example": "332.70"
         },
         "code": {
+          "description": "Code of the tax",
           "type": "string",
           "example": "MX"
         }
@@ -1334,6 +1351,7 @@
                     "additionalServices": {
                       "type": "object",
                       "title": "AdditionalServicesRequest",
+                      "description": "Additional services requested for the segment, such as chargeable checked bags, seats or other services",
                       "properties": {
                         "chargeableCheckedBags": {
                           "title": "chargeableCheckedBags",
@@ -1549,6 +1567,7 @@
     },
     "AllotmentDetails": {
       "title": "AllotmentDetails",
+      "description": "Details of the allotment the booking class belongs to",
       "type": "object",
       "properties": {
         "tourName": {
@@ -1752,7 +1771,7 @@
     "returnAirOffers": {
       "description": "Successful Operation",
       "schema": {
-        "title": "Success",
+        "title": "FlightOffersSearchResponse",
         "required": [
           "data"
         ],
@@ -2055,7 +2074,7 @@
     "GETAirOffersReply": {
       "description": "Successful Operation",
       "schema": {
-        "title": "Success",
+        "title": "FlightOffersResponse",
         "required": [
           "data"
         ],
