@@ -1,0 +1,11 @@
+{
+    "name": "Giky API Task API",
+    "baseUrl": "https://gikyapi.com",
+    "documentationUrl": "https://gikyapi.com/docs/",
+    "description": "REST contract for discovering image and video generation models, submitting asynchronous tasks, and retrieving their status and results.",
+    "tags": [
+        "Generative AI",
+        "Image Generation",
+        "Video Generation"
+    ]
+}
