@@ -1,0 +1,13 @@
+{
+    "name": "eBay Analytics API",
+    "baseUrl": "https://api.ebay.com",
+    "documentationUrl": "https://developer.ebay.com/api-docs/sell/analytics/overview.html",
+    "description": "The eBay Analytics API retrieves seller performance data. It covers seller standards profiles, customer service metrics and traffic reports used to monitor and improve selling performance on eBay.",
+    "tags": [
+        "ebay",
+        "e-commerce",
+        "seller",
+        "analytics",
+        "official"
+    ]
+}

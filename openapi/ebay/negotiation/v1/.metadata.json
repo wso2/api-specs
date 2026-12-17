@@ -1,0 +1,13 @@
+{
+    "name": "eBay Negotiation API",
+    "baseUrl": "https://api.ebay.com",
+    "documentationUrl": "https://developer.ebay.com/api-docs/sell/negotiation/overview.html",
+    "description": "The eBay Negotiation API lets sellers send discount offers to interested buyers on eligible listings. It covers finding eligible listings and sending or withdrawing an offer to buyers who have shown interest.",
+    "tags": [
+        "ebay",
+        "e-commerce",
+        "seller",
+        "promotions",
+        "official"
+    ]
+}

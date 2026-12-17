@@ -1,0 +1,13 @@
+{
+    "name": "eBay Browse API",
+    "baseUrl": "https://api.ebay.com",
+    "documentationUrl": "https://developer.ebay.com/api-docs/buy/browse/overview.html",
+    "description": "The eBay Browse API searches eBay for items and retrieves item details. It covers keyword and category search with filters and facets, item and item-group lookup, and adding items to a shopping cart for buyer-facing applications.",
+    "tags": [
+        "ebay",
+        "e-commerce",
+        "buyer",
+        "search",
+        "official"
+    ]
+}

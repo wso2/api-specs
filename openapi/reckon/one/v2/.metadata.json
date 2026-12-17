@@ -1,0 +1,13 @@
+{
+    "name": "Reckon One API v2",
+    "baseUrl": "https://api.reckon.com/r1",
+    "documentationUrl": "https://developer.reckon.com/",
+    "description": "The Reckon One API manages small-business accounting data. It covers books, contacts, invoices and bills, bank accounts and transactions, journal entries, tax codes and payroll for cloud accounting integrations.",
+    "tags": [
+        "reckon",
+        "accounting",
+        "finance",
+        "invoicing",
+        "official"
+    ]
+}

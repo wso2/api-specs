@@ -1,0 +1,13 @@
+{
+    "name": "eBay Finances API",
+    "baseUrl": "https://apiz.ebay.com",
+    "documentationUrl": "https://developer.ebay.com/api-docs/sell/finances/overview.html",
+    "description": "The eBay Finances API retrieves a seller's financial data. It covers transactions, payouts, seller funds on hold, disputes and transfer records needed for reconciling eBay sales with a seller's accounting.",
+    "tags": [
+        "ebay",
+        "e-commerce",
+        "seller",
+        "finance",
+        "official"
+    ]
+}

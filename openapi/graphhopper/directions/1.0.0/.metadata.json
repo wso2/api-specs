@@ -1,0 +1,14 @@
+{
+    "name": "GraphHopper Directions API",
+    "baseUrl": "https://graphhopper.com/api/1",
+    "documentationUrl": "https://docs.graphhopper.com/",
+    "description": "The GraphHopper Directions API provides routing, route optimization, isochrone and map matching services. It covers turn-by-turn directions for multiple transport modes, vehicle routing optimization and reachability analysis for logistics and navigation applications.",
+    "tags": [
+        "graphhopper",
+        "routing",
+        "maps",
+        "navigation",
+        "logistics",
+        "official"
+    ]
+}

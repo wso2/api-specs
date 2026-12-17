@@ -1,0 +1,13 @@
+{
+    "name": "eBay Inventory API",
+    "baseUrl": "https://api.ebay.com",
+    "documentationUrl": "https://developer.ebay.com/api-docs/sell/inventory/overview.html",
+    "description": "The eBay Inventory API manages a seller's inventory independently of listings. It covers inventory items and locations, offers, listing publication, and bulk operations for creating and updating eBay listings at scale.",
+    "tags": [
+        "ebay",
+        "e-commerce",
+        "seller",
+        "inventory",
+        "official"
+    ]
+}

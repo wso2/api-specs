@@ -1,0 +1,13 @@
+{
+    "name": "eBay Recommendation API",
+    "baseUrl": "https://api.ebay.com",
+    "documentationUrl": "https://developer.ebay.com/api-docs/sell/recommendation/overview.html",
+    "description": "The eBay Recommendation API returns seller-level recommendations for improving listings. It currently covers listing-quality suggestions that help sellers raise the quality and visibility of their active listings.",
+    "tags": [
+        "ebay",
+        "e-commerce",
+        "seller",
+        "recommendations",
+        "official"
+    ]
+}

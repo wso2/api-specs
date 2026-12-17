@@ -1,0 +1,13 @@
+{
+    "name": "eBay Metadata API",
+    "baseUrl": "https://api.ebay.com",
+    "documentationUrl": "https://developer.ebay.com/api-docs/sell/metadata/overview.html",
+    "description": "The eBay Metadata API retrieves marketplace-specific configuration data needed to list items on eBay. It covers category trees, item condition policies, listing structure policies, sales tax jurisdictions and automotive parts compatibility data.",
+    "tags": [
+        "ebay",
+        "e-commerce",
+        "seller",
+        "metadata",
+        "official"
+    ]
+}

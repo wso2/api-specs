@@ -1,0 +1,13 @@
+{
+    "name": "eBay Account API",
+    "baseUrl": "https://api.ebay.com",
+    "documentationUrl": "https://developer.ebay.com/api-docs/sell/account/overview.html",
+    "description": "The eBay Account API configures a seller's eBay account. It covers fulfillment, payment and return policies, opted-in programs, payments, sales tax, custom policies, privileges and subscriptions.",
+    "tags": [
+        "ebay",
+        "e-commerce",
+        "seller",
+        "account",
+        "official"
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "name": "Zuora Revenue API",
+    "baseUrl": "https://rest.zuora.com",
+    "documentationUrl": "https://developer.zuora.com/other-api/revenue-api-intro/",
+    "description": "The Zuora Revenue API automates revenue recognition in line with accounting standards. It covers revenue contracts and performance obligations, event processing, revenue schedules, recognition rules and revenue reporting for subscription and usage-based businesses.",
+    "tags": [
+        "zuora",
+        "revenue",
+        "accounting",
+        "finance",
+        "official"
+    ]
+}

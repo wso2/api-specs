@@ -1,0 +1,13 @@
+{
+    "name": "Zoom Meetings API",
+    "baseUrl": "https://api.zoom.us/v2",
+    "documentationUrl": "https://developers.zoom.us/docs/api/meetings/",
+    "description": "The Zoom Meetings API creates and manages Zoom meetings. It covers scheduling, updating and deleting meetings, meeting registrants and polls, live streaming configuration and retrieving past meeting details and participants.",
+    "tags": [
+        "zoom",
+        "meetings",
+        "video-conferencing",
+        "collaboration",
+        "official"
+    ]
+}
